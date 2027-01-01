@@ -5,7 +5,7 @@
     <span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span>
     <span class="purse"><i class="stamp"></i><b class="stampVal">0</b></span>
   </div>
-  <nav class="menu"><button class="top-btn shop" id="shopBtn" type="button">The Shop</button><button class="top-btn upg" id="upBtn" type="button">Upgrades</button><button class="top-btn mul" id="mulBtn" type="button">Multiplayer</button><button class="top-btn make" id="makeBtn" type="button">Create</button><button class="top-btn gifts" id="giftBtn" type="button">Daily gifts<em id="giftBadge" hidden></em></button><button class="top-btn ach" id="achBtn" type="button">Achievements<em id="achBadge" hidden></em></button></nav>
+  <nav class="menu"><button class="top-btn adm" id="admHome" type="button" hidden>Admin</button><button class="top-btn shop" id="shopBtn" type="button">The Shop</button><button class="top-btn upg" id="upBtn" type="button">Upgrades</button><button class="top-btn mul" id="mulBtn" type="button">Multiplayer</button><button class="top-btn make" id="makeBtn" type="button">Create</button><button class="top-btn gifts" id="giftBtn" type="button">Daily gifts<em id="giftBadge" hidden></em></button><button class="top-btn ach" id="achBtn" type="button">Achievements<em id="achBadge" hidden></em></button></nav>
   <p class="warn" id="saveWarn" role="status" hidden></p>
   <div class="team" id="team" hidden></div>
   <section class="hero" aria-label="Meet your hero">
@@ -36,6 +36,7 @@
     <div class="sheet-top"><h2 id="shopTitle">The Shop</h2><span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span><button class="top-btn" data-close type="button">Back</button></div>
     <h3>Skins</h3><div class="skins" id="skinList"></div>
     <div class="two"><div><h3>Potions</h3><div id="potionList"></div></div><div><h3>Game passes</h3><div id="passList"></div></div></div>
+    <h3>Admin</h3><div class="row"><div><b>Admin</b><p id="admShop"></p></div><button type="button" class="buy own" id="admOpen">Take the test</button></div>
   </div>
 </section>
 <section class="sheet" id="achSheet" role="dialog" aria-modal="true" aria-labelledby="achTitle">
@@ -88,3 +89,21 @@
   <div class="codes"><button class="buy own" id="edTest" type="button">Save and play</button><button class="buy" id="edSave" type="button">Save</button><button class="buy on" id="edUndo" type="button">Undo</button><button class="buy on" id="edDel" type="button">Delete</button></div></div></div></section>
 <section class="sheet" id="tySheet" role="dialog" aria-modal="true" aria-labelledby="tyTitle"><div class="sheet-in"><div class="sheet-top"><h2 id="tyTitle">Cat Tycoon</h2><button class="top-btn" data-close type="button">Back</button></div>
   <div class="tytop"><span class="purse"><b id="tyFish">0</b> fish</span><span class="purse"><b id="tyRate">0</b> a second</span></div><canvas id="tyCv" width="1500" height="645" aria-label="Your cat world. Tap to catch fish."></canvas><p id="tySay" class="lead" role="status"></p><div class="tylist" id="tyList"></div></div></section>
+<section class="sheet" id="admSheet" role="dialog" aria-modal="true" aria-labelledby="admTitle"><div class="sheet-in"><div class="sheet-top"><h2 id="admTitle">Admin</h2><button class="top-btn" id="admBack" data-close2 type="button">Back</button></div>
+  <div id="admQuiz"></div>
+  <div id="admPanel" hidden><p class="admmsg" id="admMsg" role="status">Pick a player, then tap what to do.</p>
+    <div class="two"><div class="admbox"><h3>One player</h3><label for="admWho">Player</label><select id="admWho"></select><p class="lead" id="admNet"></p>
+      <label for="admDc">Give DC (1 to ∞)</label><div class="admrow"><input id="admDc" inputmode="decimal" value="1000"><button type="button" class="buy on" data-inf="admDc" aria-label="Infinite DC">∞</button><button type="button" class="buy own" data-adm="dc">Give</button></div>
+      <label for="admSkin">Give a cat skin</label><div class="admrow"><select id="admSkin"></select><button type="button" class="buy own" data-adm="skin">Give</button></div>
+      <label for="admLv">Give level (1 to ∞)</label><div class="admrow"><input id="admLv" inputmode="numeric" value="10"><button type="button" class="buy on" data-inf="admLv" aria-label="Infinite level">∞</button><button type="button" class="buy own" data-adm="lv">Give</button></div>
+      <label for="admRank">Give tier rank</label><div class="admrow"><select id="admRank"></select><button type="button" class="buy own" data-adm="rank">Give</button></div>
+      <label>Freeze</label><div class="admrow"><button type="button" class="buy own" data-adm="fz" data-x="1">On</button><button type="button" class="buy on" data-adm="fz" data-x="0">Off</button></div>
+      <label>Knock out or ban</label><div class="admrow"><button type="button" class="buy own" data-adm="ko">Knock out</button><button type="button" class="buy bad" data-adm="ban">Ban</button></div><div class="admrow" id="admBans"></div></div>
+    <div class="admbox"><h3>Everybody</h3><label for="admAll">Where</label><select id="admAll"><option value="my">My server</option><option value="all">All servers</option></select><p class="lead">All servers reaches everyone who has the game open right now.</p>
+      <label for="admEv">Spawn an event (1 minute)</label><div class="admrow"><select id="admEv"></select><button type="button" class="buy own" data-adm="ev" data-world>Start</button><button type="button" class="buy on" data-adm="ev" data-x="" data-world>Stop</button></div>
+      <label for="admText">Say text</label><div class="admrow"><input id="admText" maxlength="80" autocomplete="off" placeholder="Hello everyone!"><button type="button" class="buy own" data-adm="say" data-world>Say</button></div>
+      <label>Rain DC</label><div class="admrow"><button type="button" class="buy own" data-adm="rain" data-w="dc" data-x="1" data-world>Start</button><button type="button" class="buy on" data-adm="rain" data-w="dc" data-x="0" data-world>Stop</button></div>
+      <label>Rain stamps</label><div class="admrow"><button type="button" class="buy own" data-adm="rain" data-w="stamp" data-x="1" data-world>Start</button><button type="button" class="buy on" data-adm="rain" data-w="stamp" data-x="0" data-world>Stop</button></div>
+      <label for="admW">Multiplier (1x is normal)</label><div class="admrow"><select id="admW" aria-label="What to multiply"><option value="speed">Speed</option><option value="dc">DC</option><option value="stamp">Stamps</option></select><input id="admX" inputmode="decimal" value="2" aria-label="How many times"><button type="button" class="buy own" data-adm="mult" data-world>Set</button></div>
+      <label for="admBoss">Spawn bosses (my server)</label><div class="admrow"><select id="admBoss"></select><input id="admN" inputmode="numeric" value="1" aria-label="How many bosses"><button type="button" class="buy own" data-adm="boss">Spawn</button></div></div></div></div></div></section>
+<div id="admSay" role="status" hidden></div>

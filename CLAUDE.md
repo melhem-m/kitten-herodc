@@ -42,6 +42,7 @@ Needs only Python 3. It writes:
 | `world2.js` | Raining Gifts, The King's Party, Cat Tycoon |
 | `net.js` | Two-device lobby and syncing |
 | `web.js` | How devices connect: direct link first, relay second |
+| `admin.js`, `admin.json` | The Admin test, the Admin panel, and the scrambled signing key |
 | `home.html`, `extra.css` | Screens and styles |
 | `base.html` | The original engine: movement, collisions, drawing, sound |
 
@@ -99,13 +100,26 @@ Both are free public services with no guarantee. If joining stops working for ev
 
 Inside a Claude artifact the game uses Claude's own `room` and `db` features instead. Keep both routes working.
 
+## Admin
+
+The shop has a 5-question Admin test. One wrong answer locks Admin for that saved game for good (`save.adm` is -1). Passing opens the Admin panel.
+
+- **The answers must never be in this repository, in any file, comment, test or commit message.** They live only in `source/admin-answers.json` on the owner's side, which is in `.gitignore`. The build stops if a secret code is found in the public game.
+- The answers unlock a private key inside `admin.json` (PBKDF2, then AES-GCM). Every command sent to other devices is signed with it, and each device checks the signature. Reading this code does not make anyone an admin for other players.
+- To change the answers: write `source/admin-answers.json` as a list of five lists of accepted spellings, run `node source/make_admin_key.mjs`, then build. This makes a new key, so admins must pass the test again. `foldAns` ignores capitals, spaces and look-alike letters.
+- Per player: give DC, skin, level or rank, freeze, knock out, ban. Only inside your own two-device game. Gifts only ever raise a level. A freeze melts after 1 minute. Bans are kept on the host's device.
+- Everybody: events (1 minute), say text, rain DC or stamps (5 minutes), multipliers (30 minutes, speed is capped). "All servers" reaches every open web page through the public relay. Spawned bosses are for your own game only.
+- While the page is open and visible it listens to one relay channel. It sends nothing about the player.
+- Say text is at most 80 characters, with links, emails and long numbers removed, because children read it.
+- The designer wrote "Kill". The button says "Knock out" to keep the game gentle.
+
 ## Saves
 
 Saved in the browser with `localStorage`, plus a save code (`KITTEN1.`) the player can copy. Some tablets forget the progress of a game opened as a file, so the web address is the best way to play. A browser and a home-screen icon can keep separate saves.
 
 ## Tests
 
-Needs `pip install playwright` and Google Chrome at `/usr/bin/google-chrome` (edit the path at the top of a test for other systems). `two_devices.py` and `powers_specials_tycoon.py` also need `npm install` inside `source/tests`. Build first, then run any of them:
+Needs `pip install playwright` and Google Chrome at `/usr/bin/google-chrome` (edit the path at the top of a test for other systems). `two_devices.py`, `admin.py` and `powers_specials_tycoon.py` also need `npm install` inside `source/tests`. Build first, then run any of them:
 
     python3 source/tests/two_devices.py
 
@@ -117,6 +131,7 @@ Needs `pip install playwright` and Google Chrome at `/usr/bin/google-chrome` (ed
 | `saving.py` | Saves, save codes, player picker |
 | `two_devices.py` | Direct play, blocked Wi-Fi, no internet script, wrong code, three players |
 | `claude_room_create_war.py` | Play through a Claude room, level creator, Cats vs Dogs |
+| `admin.py` | The quiz, every Admin command, all servers, fake commands, bans |
 | `powers_specials_tycoon.py` | Every power, Raining Gifts, Cat Tycoon |
 | `kings_party.py`, `own_level_pay.py`, `small_screens.py`, `phone_create.py` | What the names say |
 

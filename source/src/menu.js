@@ -1,7 +1,7 @@
 /* ============================== home, shop, achievements ============================== */
 var DC='<i class="dc" aria-hidden="true">dc</i>';
 var ST='<i class="stamp" aria-hidden="true"></i>';
-function coinsUI(){ var L=lvInfo(); document.querySelectorAll(".stampVal").forEach(function(e){ e.textContent=money(save.stamps); }); $("meName").textContent=save.name||"Your name"; $("meRank").textContent=rank()[0]; $("meRank").style.background=rank()[4]; $("meLv").textContent="Level "+L.lv+": "+L.xp+"/"+L.need+" XP"; $("meBar").style.width=L.xp/L.need*100+"%"; document.querySelectorAll(".coinVal").forEach(function(e){ e.textContent=money(save.coins); }); }
+function coinsUI(){ var L=lvInfo(); document.querySelectorAll(".stampVal").forEach(function(e){ e.textContent=money(save.stamps); }); $("meName").textContent=save.name||"Your name"; $("meRank").textContent=rank()[0]; $("meRank").style.background=rank()[4]; $("meLv").textContent="Level "+lvTxt(L.lv)+": "+money(L.xp)+"/"+money(L.need)+" XP"; $("meBar").style.width=L.xp/L.need*100+"%"; document.querySelectorAll(".coinVal").forEach(function(e){ e.textContent=money(save.coins); }); }
 function checkAch(){
   var fresh=[]; ACH.forEach(function(a){ if(!save.done[a.id] && a.ok()){ save.done[a.id]=1; fresh.push(a.name); } });
   store(); var n=ACH.filter(function(a){ return save.done[a.id] && !save.claimed[a.id]; }).length;
@@ -9,7 +9,7 @@ function checkAch(){
 }
 function levelNo(c,i){ return c*5+i+1; }
 function renderHome(){
-  coinsUI(); checkAch(); var d=D(); if(cloud.pend) setTimeout(function(){ askWho(true); },0);
+  coinsUI(); checkAch(); $("admHome").hidden=!isAdmin(); var d=D(); if(cloud.pend) setTimeout(function(){ askWho(true); },0);
   $("diffs").innerHTML=DIFFS.filter(function(x){ return x.id!=="crazy"||up("crazy"); }).map(function(x){ return '<button type="button" class="diff" style="--c:'+x.c+'" data-d="'+x.id+'" aria-pressed="'+(x.id===d.id)+'">'+x.name+'<span>'+DC+x.pay+'</span></button>'; }).join("");
   $("diffNote").textContent=d.note+" Each win pays "+d.pay+" daisy coins"+(payTotal()>1.01?" × "+money(payTotal())+" bonus = "+money(d.pay*payTotal()):"")+".";
   $("diffs").classList.toggle("five",!!up("crazy")); renderTeam(); renderBosses();
@@ -25,16 +25,16 @@ var SHORT={ meadow:"Collect treats, reach the basket", yarn:"Ride giant yarn, sm
   moonlight:"Gather the fallen stars", bubbles:"Floaty, bubbly jumps", butterfly:"They flutter away!", snow:"Slippery paws", clouds:"Super high jumps", vacuum:"Bop the button!" };
 function nextUp(){ for(var c=0;c<2;c++) for(var i=0;i<CHAPTERS[c].length;i++) if(!beatAny(CHAPTERS[c][i])) return [c,i]; return [0,0]; }
 function startLevel(c,i){ if(netStart({k:"ch",a:c,i:i})) return; state.run={ch:c,i:i}; startGame(levelNo(c,i), themeById(CHAPTERS[c][i])); }
-function payTotal(){ return payMult()*rank()[2]; }
+function payTotal(){ return payMult()*rank()[2]*aMult("dc"); }
 function startMode(id){ if(id==="war"){ if(net.on){ $("diffNote").textContent="Cats vs Dogs is for one device. Leave the shared game to play it."; toast("One device only",1500); return; } startWar(); return; } if(netStart({k:"mode",m:id})) return; state.run={mode:id}; startGame(3, themeById(id)); }
 function payMult(){ return (save.passes.money&&!save.passOff.money?2:1)*(save.potions.money>0?2:1); }
-function speedMult(){ var pw=pow(), boost=(pw.fast?1.25*pw.fast:1)*(state.pw&&state.pw.t>0&&state.playing?(state.pw.k==="candy"?1.6:state.pw.k==="sleigh"?1.4:1):1); var p=save.passes.speed&&!save.passOff.speed, f=save.potions.fast>0; return Math.min(3.4,boost*(p&&f?2.5:p?2:f?1.5:1)*(1+0.08*up("fast"))); }
-function spend(n){ if(save.coins<n){ sfx("bump"); return false; } save.coins=Math.round((save.coins-n)*10)/10; store(); sfx("coin"); return true; }
+function speedMult(){ var pw=pow(), boost=(pw.fast?1.25*pw.fast:1)*(state.pw&&state.pw.t>0&&state.playing?(state.pw.k==="candy"?1.6:state.pw.k==="sleigh"?1.4:1):1); var p=save.passes.speed&&!save.passOff.speed, f=save.potions.fast>0; return Math.min(5,Math.min(3.4,boost*(p&&f?2.5:p?2:f?1.5:1)*(1+0.08*up("fast")))*aMult("speed")*(evOn("candy")?1.3:1)); }
+function spend(n){ if(save.coins<n){ sfx("bump"); return false; } if(save.coins<DCMAX) save.coins=Math.round((save.coins-n)*10)/10; store(); sfx("coin"); return true; }
 function price(n,extra){ n=cost(n); return save.coins>=n ? '<button type="button" class="buy" '+extra+'>'+DC+money(n)+'</button>' : '<button type="button" class="buy poor" disabled>'+DC+money(n)+'</button>'; }
 function bottle(c){ return '<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M17 4h12v13l12 21q5 11-7 11H12Q0 49 5 38l12-21z" fill="#fff" stroke="#3b2740" stroke-width="3"/><path d="M11 33h24l4 7q2 6-5 6H12q-7 0-5-6z" fill="'+c+'"/><circle cx="19" cy="39" r="3" fill="#fff"/><path d="M15 4h16" stroke="#8a5a30" stroke-width="6" stroke-linecap="round"/></svg>'; }
 function ticket(c){ return '<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M3 12h40v9a5 5 0 0 0 0 10v9H3v-9a5 5 0 0 0 0-10z" fill="'+c+'" stroke="#3b2740" stroke-width="3"/><text x="23" y="32" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="17" fill="#3b2740">2x</text></svg>'; }
 function renderShop(){
-  coinsUI(); var box=$("skinList");
+  coinsUI(); $("admShop").textContent=isAdmin()?"You passed the test. You are the admin!":save.adm<0?"You got one wrong, so you can never open Admin again.":"Answer 5 questions to prove you are the admin!"; $("admOpen").textContent=isAdmin()?"Open Admin panel":"Take the test"; $("admOpen").hidden=save.adm<0; var box=$("skinList");
   if(!box.children.length) SKINS.forEach(function(s){ var d=document.createElement("div"); d.className="skin"; d.style.setProperty("--c",s.c); d.innerHTML='<canvas width="270" height="276" role="img" aria-label="'+s.name+' skin"></canvas><b></b><p class="pw"></p><div></div>'; box.appendChild(d); });
   SKINS.forEach(function(s,i){ var d=box.children[i], c=d.querySelector("canvas"), k=skinCanvas(s.id), own=save.skins[s.id], on=save.skin===s.id;
     if(k && !c._ok){ c.getContext("2d").drawImage(k,0,0,270,276); c._ok=1; }
@@ -47,7 +47,7 @@ function renderAch(){
   $("achList").innerHTML=ACH.map(function(a){ var c=save.claimed[a.id], d=save.done[a.id]; return '<div class="row"><div><b>'+a.name+'</b><p>'+a.how+'</p></div>'+(c?'<button type="button" class="buy on" disabled>Claimed ✓</button>':d?'<button type="button" class="buy own" data-claim="'+a.id+'">Claim '+DC+money(a.pay)+'</button>':'<button type="button" class="buy poor" disabled>'+DC+money(a.pay)+'</button>')+'</div>'; }).join("");
 }
 function openSheet(id){ sfx("click"); ({shopSheet:renderShop,achSheet:renderAch,upSheet:renderUps,meSheet:renderMe,mulSheet:renderMul,farmSheet:renderFarm,giftSheet:renderGifts,makeSheet:renderCreate,tySheet:renderTy})[id](); $(id).classList.add("on"); $(id).scrollTop=0; $(id).querySelector("[data-close]").focus(); document.body.style.overflow="hidden"; }
-function closeSheets(quiet){ document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("on"); }); document.body.style.overflow=""; if(quiet!==true) renderHome(); }
+function closeSheets(quiet){ document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("on"); }); document.body.style.overflow=""; admClosed(); if(quiet!==true) renderHome(); }
 $("shopBtn").addEventListener("click",function(){ openSheet("shopSheet"); });
 $("achBtn").addEventListener("click",function(){ openSheet("achSheet"); });
 $("bigPlay").addEventListener("click",function(){ var n=nextUp(); startLevel(n[0],n[1]); });
@@ -86,7 +86,7 @@ function winLevel(){
   state.won=true; player.ride=null; var id=state.theme.id, d=D(), run=state.run, was2=chapterDone(0);
   var bonus=Math.max(0,300-Math.floor(state.time)*2); state.score+=bonus;
   var pay=(run.own?(net.on?net.host:save.levels.indexOf(run.own)>=0)?0:state.theme.flat:Math.round((state.theme.flat||d.pay)*payTotal()*10)/10), lv0=lvInfo().lv, stamps=Math.round(5*stampMult());
-  if(state.theme.arena && save.bossDay[id]!==today()){ save.bossDay[id]=today(); pay=Math.max(BOSS_PAY,pay); }
+  if(state.theme.arena && save.bossDay[id]!==today()){ save.bossDay[id]=today(); pay=Math.max(BOSS_PAY*aMult("dc"),pay); }
   save.stamps+=stamps; save.xp+=XP[d.id]; save.wins++; if(run.own){ var mine=save.levels.filter(function(l){ return l===run.own; })[0]; if(mine) mine.w=(mine.w||0)+1; } var lv1=lvInfo().lv; if(d.id==="crazy"&&!run.own) (save.beat[id]=save.beat[id]||{}).impossible=1;
   state.mates.forEach(function(m){ var f=friend(m.i); f.got+=state.got[m.i]; f.wins++; });
   save.coins=Math.round((save.coins+pay)*10)/10;
@@ -122,7 +122,7 @@ function hurt(dir,vy,msg,shake){
 }
 /* ============================== profile, upgrades, friends, bosses, farm ============================== */
 function renderMe(){ saveNote(); renderFam(); $("whoBtn").hidden=!cloud.col; var L=lvInfo(), c=$("meCat"), k=skinCanvas(save.skin), g=c.getContext("2d"), games=save.wins+save.losses, m=Math.floor(save.secs/60);
-  coinsUI(); g.clearRect(0,0,270,276); if(k) g.drawImage(k,0,0,270,276); $("nameIn").value=save.name; $("pLv").textContent="Level "+L.lv; $("pXp").textContent=L.xp+" / "+L.need+" XP"; $("pBar").style.width=L.xp/L.need*100+"%";
+  coinsUI(); g.clearRect(0,0,270,276); if(k) g.drawImage(k,0,0,270,276); $("nameIn").value=save.name; $("pLv").textContent="Level "+lvTxt(L.lv); $("pXp").textContent=L.xp+" / "+L.need+" XP"; $("pBar").style.width=L.xp/L.need*100+"%";
   $("ranks").innerHTML=RANKS.map(function(r){ var on=L.lv>=r[1]; return '<div class="'+(on?"on":"")+(r===rank()?" now":"")+'" style="--c:'+r[4]+'"><b>'+r[0]+'</b><span>Level '+r[1]+'</span><span>'+(r[2]>1?r[2]+"x coins":"Start")+(r[3]>1?", "+r[3]+"x stamps":"")+'</span></div>'; }).join(""); $("stats").innerHTML=[["Wins",money(save.wins)],["Coins",DC+money(save.coins)],["Hours played",m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"],["Achievements",Object.keys(save.done).length+" / "+ACH.length],["Cat skins",Object.keys(save.skins).length+" / "+SKINS.length],["Winning rate",(games?Math.round(save.wins/games*100):0)+" / 100"]].map(function(r){ return "<div><dt>"+r[0]+"</dt><dd>"+r[1]+"</dd></div>"; }).join(""); }
 $("nameIn").addEventListener("input",function(){ save.name=this.value.slice(0,12).trim(); store(); coinsUI(); });
 function renderUps(){ coinsUI(); $("upList").innerHTML=UPS.map(function(u){ var n=up(u.id), dots=""; for(var i=0;i<u.max;i++) dots+='<s class="'+(i<n?"on":"")+'"></s>';

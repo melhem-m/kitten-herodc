@@ -85,7 +85,7 @@ var ACH = [
 /* ============================== saved progress ============================== */
 var SAVE_KEY = "daisy-kitten-hero-v1";
 var save = { coins:15, diff:"easy", skins:{daisy:1}, skin:"daisy", modes:{}, passes:{}, passOff:{}, potions:{fast:0,money:0}, beat:{}, flags:{}, done:{}, claimed:{},
-  name:"", stamps:0, xp:0, wins:0, losses:0, secs:0, streak:0, up:{}, friends:[], farm:{day:"",plots:[]}, farmOwn:0, bossDay:{}, slot:"", at:0, day:{d:"",s:0,c:{}}, levels:[], fam:{}, ty:{f:0,at:0,o:[]} };
+  name:"", stamps:0, xp:0, wins:0, losses:0, secs:0, streak:0, up:{}, friends:[], farm:{day:"",plots:[]}, farmOwn:0, bossDay:{}, slot:"", at:0, day:{d:"",s:0,c:{}}, levels:[], fam:{}, adm:0, ty:{f:0,at:0,o:[]} };
 /* skins that were renamed: matched by number so old saves keep them */
 var OLDID={"95358580":"curly","100820":"ribbon","101011675":"flower","1077793604":"captain"};
 function newId(id){ return OLDID[hashStr(String(id))]||id; }
@@ -96,4 +96,4 @@ fixIds(save);
 function keepLocal(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); cloud.local=true; }catch(e){ cloud.local=false; } }
 function store(){ save.at=Date.now(); keepLocal(); saveSoon(); }
 function D(){ if(net.on && net.go && state.playing){ var nd=DIFFS.filter(function(d){ return d.id===net.go.d; })[0]; if(nd) return nd; } return DIFFS.filter(function(d){ return d.id===save.diff && (d.id!=="crazy"||save.up.crazy); })[0] || DIFFS[0]; }
-function money(n){ return (Math.round(n*10)/10).toLocaleString("en-US"); }
+function money(n){ if(n>=1e15) return "∞"; if(n>=1e9) return (Math.floor(n/(n>=1e12?1e12:1e9)*100)/100).toLocaleString("en-US")+(n>=1e12?"T":"B"); return (Math.round(n*10)/10).toLocaleString("en-US"); }

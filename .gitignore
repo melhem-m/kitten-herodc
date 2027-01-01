@@ -4,3 +4,4 @@ source/tests/node_modules/
 source/tests/package-lock.json
 source/tests/shots/
 __pycache__/
+source/admin-answers.json

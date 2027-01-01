@@ -8,7 +8,7 @@ function netJoin(code,host){
   net.say="Connecting..."; renderNet(); netLeave(true);
   openRoom().then(function(api){ if(!api) throw new Error("none"); return api.join("kitten-"+code.toLowerCase(),host); }).then(function(r){
     net.r=r; net.on=true; net.host=host; net.code=code; net.go=null; net.view={}; party.n=1; buildPads();
-    r.presence({ n:myName().slice(0,12), l:save.skin, h:host?1:0, j:Date.now() });
+    r.presence({ n:myName().slice(0,12), l:save.skin, h:host?1:0, j:Date.now(), d:devId(), kick:host?Object.keys(bans()).slice(-40):null }); A.room={}; A.n=0;
     net.off=[r.onPeers(function(c){ netPeers(c.peers); },function(){ netLeave(); net.say="The connection was lost. Join again."; renderNet(); })];
     net.say=host?"Tell your friends this code, then pick a game.":"Looking for the game..."; renderNet();
     if(!host) setTimeout(function(){ if(net.r===r&&!net.ps.some(function(p){ return p.h; })){ netLeave(); net.say="No game found with code "+code+". Check the letters and that the host is still there."; renderNet(); } },6000);
@@ -17,7 +17,7 @@ function netJoin(code,host){
 function netLeave(quiet){ net.off.forEach(function(f){ try{ f(); }catch(e){} }); net.off=[]; if(net.r) try{ net.r.leave(); }catch(e){} net.r=null; net.on=net.host=false; net.ps=[]; net.go=null; if(!quiet){ net.say=""; renderNet(); renderTeam(); } }
 function netPeers(list){
   var before=net.ps.map(function(p){ return p.id+p.n; }).join(); 
-  net.ps=list.filter(function(p){ return p.kind!=="agent"&&p.presence&&p.presence.j; }).map(function(p){ var q=p.presence; return { id:p.peer, me:p.sameTab, n:String(q.n||"Player").slice(0,12), l:goodLook(q.l), h:!!q.h, j:+q.j||0, q:q }; }).sort(function(a,b){ return b.h-a.h||a.j-b.j||(a.id<b.id?-1:1); }).slice(0,4);
+  net.ps=list.filter(function(p){ return p.kind!=="agent"&&p.presence&&p.presence.j; }).map(function(p){ var q=p.presence; return { id:p.peer, me:p.sameTab, n:String(q.n||"Player").slice(0,12), l:goodLook(q.l), h:!!q.h, j:+q.j||0, q:q }; }).sort(function(a,b){ return b.h-a.h||a.j-b.j||(a.id<b.id?-1:1); }).slice(0,4); adminPeers(); if(!net.on) return;
   if(before!==net.ps.map(function(p){ return p.id+p.n; }).join()){ if(!net.host&&net.ps.some(function(p){ return p.h; })) net.say="You are in! The host picks the game."; renderNet(); renderTeam(); }
   var h=net.ps.filter(function(p){ return p.h; })[0]; if(!net.host&&h&&h.q.go&&(!net.go||net.go.s!==h.q.go.s)) netGo(h.q.go);
 }
@@ -30,7 +30,7 @@ function netGo(go){ try{ net.raw=true; net.go=go; net.view={}; closeSheets(true)
   if(net.go) net.r.presence({ q:go.s, g:null, b:null, w:null, u:null, hc:null }); }
 function bopsMine(){ var b=state.boss; return b?(b.pounces||b.bops||0):0; }
 function netTick(dt){ if(!net.on||!net.go) return; var o=others(), th=state.theme;
-  net.acc+=dt; if(net.acc>0.05){ net.acc=0; net.r.presence({ p:[Math.round(player.x),Math.round(player.y),player.face,player.grounded?1:0], g:state.items.reduce(function(a,it,i){ if(it.got) a.push(i); return a; },[]), b:bopsMine(), w:state.won?1:0 }); }
+  net.acc+=dt; if(net.acc>0.05){ net.acc=0; net.r.presence({ p:[Math.round(player.x),Math.round(player.y),player.face,player.grounded?1:0,A.fz>Date.now()?1:0], g:state.items.reduce(function(a,it,i){ if(it.got) a.push(i); return a; },[]), b:bopsMine(), w:state.won?1:0 }); }
   o.forEach(function(p){ var q=p.q; if(Array.isArray(q.p)){ var v=net.view[p.id]||(net.view[p.id]={ x:+q.p[0]||0,y:+q.p[1]||0,run:0 }), tx=num(q.p[0],0,state.worldW), ty=num(q.p[1],-400,GROUND_Y), k=Math.min(1,dt*14); v.vx=tx-v.x; if(Math.abs(v.vx)>500){ v.x=tx; v.y=ty; } v.x+=(tx-v.x)*k; v.y+=(ty-v.y)*k; v.face=q.p[2]<0?-1:1; v.run+=Math.abs(v.vx)*dt*0.5; }
     if(state.won) return;
     if(Array.isArray(q.g)) q.g.forEach(function(i){ var it=state.items[i]; if(it&&!it.got){ it.got=true; state.collected++; if((it.kind||th.collect)==="friend") state.friends.push(it.col); burst(it.x,it.drawY||it.y,10,["#ffc94d","#ffffff"]); updateHUD(); checkBefriended(); } });
@@ -38,7 +38,7 @@ function netTick(dt){ if(!net.on||!net.go) return; var o=others(), th=state.them
     if(q.w&&state.time>1) winLevel(); });
 }
 function netRevive(title){ state.lost=false; state.hearts=state.maxHearts; state.seen=0; state.clock=Math.max(state.clock,30); player.invuln=3; player.vx=0; player.vy=-300; if(state.guards&&state.theme.house) player.x=Math.max(70,player.x-420); updateHUD(); toast(title+" Your team helps you up!",2200); }
-function drawNetMates(){ if(!net.on) return; others().forEach(function(p,i){ var v=net.view[p.id]; if(!v) return; ctx.fillStyle="rgba(30,50,40,.24)"; ctx.beginPath(); ctx.ellipse(v.x+48,GROUND_Y+16,36,7,0,0,6.283); ctx.fill(); drawLook(p.l,v.x+48,v.y+98-(Math.abs(v.vx)>3&&!reduced?Math.abs(Math.sin(v.run))*6:0),96,v.face||1); var k=net.ps.indexOf(p); tag(p.n,v.x+48,v.y-20,PCOL[k]);
+function drawNetMates(){ if(!net.on) return; others().forEach(function(p,i){ var v=net.view[p.id]; if(!v) return; ctx.fillStyle="rgba(30,50,40,.24)"; ctx.beginPath(); ctx.ellipse(v.x+48,GROUND_Y+16,36,7,0,0,6.283); ctx.fill(); drawLook(p.l,v.x+48,v.y+98-(Math.abs(v.vx)>3&&!reduced?Math.abs(Math.sin(v.run))*6:0),96,v.face||1); if(Array.isArray(p.q.p)&&p.q.p[4]) ice(v.x+48,v.y); var k=net.ps.indexOf(p); tag(p.n,v.x+48,v.y-20,PCOL[k]);
     if(v.x+96<state.camX||v.x>state.camX+VIEW_W){ var left=v.x<state.camX; tag((left?"‹ ":"")+p.n+(left?"":" ›"),left?state.camX+60:state.camX+VIEW_W-60,150+i*32,PCOL[k]); } }); var m=me(); if(m) tag(m.n,player.x+48,player.y-20,PCOL[net.ps.indexOf(m)]); }
 /* ---- lobby ---- */
 function renderNet(){ var b=$("netBox"); if(!b) return; $("netSay").textContent=net.say; $("netOff").hidden=net.on; $("netOn").hidden=!net.on; if(net.on){ $("netCode").textContent=net.code; $("netList").innerHTML=net.ps.map(function(p,i){ return '<div class="seat" style="--c:'+PCOL[i]+'"><i>'+(i+1)+'</i><b>'+esc(p.n)+(p.me?" (you)":"")+'</b><span>'+(p.h?"Host":"Friend")+'</span></div>'; }).join(""); $("netHunt").hidden=$("netTeam").hidden=!net.host; $("netHunt").disabled=net.ps.length<2; } }

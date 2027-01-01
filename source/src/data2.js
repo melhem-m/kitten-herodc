@@ -31,8 +31,8 @@ var UPS = [
 var XP = { easy:20, normal:35, hard:60, impossible:150, crazy:300 };
 function up(id){ return save.up[id]||0; }
 function xpNeed(l){ return 100+(l-1)*25; }               /* every level needs more XP */
-function lvInfo(){ var l=1,x=save.xp; while(x>=xpNeed(l)){ x-=xpNeed(l); l++; } return {lv:l,xp:x,need:xpNeed(l)}; }
-function stampMult(){ return rank()[3]*Math.pow(2,up("stamps"))*(save.passes.stamps&&!save.passOff.stamps?2:1); }
+function lvInfo(){ var l=Math.max(1,Math.floor(Math.sqrt(6.25+0.08*(save.xp+75))-2.5)), x; while(l>1&&xpAt(l)>save.xp) l--; while(xpAt(l+1)<=save.xp) l++; x=save.xp-xpAt(l); return {lv:l,xp:x,need:xpNeed(l)}; }
+function stampMult(){ return aMult("stamp")*rank()[3]*Math.pow(2,up("stamps"))*(save.passes.stamps&&!save.passOff.stamps?2:1); }
 function cost(n){ return Math.round(n*(1-0.15*up("cheap"))); }
 function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); }

@@ -188,11 +188,19 @@ rep('if(!it.got) drawItem(it, theme);','if(!it.got && !it.hidden) drawItem(it, t
 rep('/* ============================== end setup */','') if '/* ============================== end setup */' in s else None
 rep('if(player.invuln>0 && Math.floor','if(player.invuln>0 && !(state.pw&&state.pw.t>0) && Math.floor')
 rep('Space jump &nbsp;·&nbsp; P pause','Space jump &nbsp;·&nbsp; E power &nbsp;·&nbsp; P pause')
-s=s.replace('%%SKINS%%',R('skins.js')+R('skins2.js')+R('skins3.js')).replace('%%MENU%%',R('menu.js')+R('cloud.js')).replace('%%MODES%%',R('modes.js')+R('party.js')+R('catboss.js')+R('create.js')+R('powers.js')+R('world2.js')+R('net.js')+R('web.js'))
+rep('<span class="hudbtns"><button class="icon-btn" id="homeBtn"','<span class="hudbtns"><button class="icon-btn" id="admBtn" type="button" hidden>Admin</button><button class="icon-btn" id="homeBtn"')
+rep('  /* sun / moon */\n','  admSky();\n  /* sun / moon */\n')
+rep('  var dir = (keys.right','  var dir = iced() ? 0 : (keys.right')
+rep('    player.vy = -theme.jump; player.grounded = false;','    player.vy = -theme.jump*(evOn("slime")?1.35:1); player.grounded = false;')
+s=s.replace('%%SKINS%%',R('skins.js')+R('skins2.js')+R('skins3.js')).replace('%%MENU%%',R('menu.js')+R('cloud.js')).replace('%%MODES%%',R('modes.js')+R('party.js')+R('catboss.js')+R('create.js')+R('powers.js')+R('world2.js')+R('net.js')+R('web.js')+R('admin.js'))
 assert 'DATA' not in re.sub('SAVE_DATA','',s) or '<<DATA' not in s
-pub=s.replace('/*TEST*/','').replace('@@HERO@@',hero)
-open('out/test.html','w',encoding='utf8').write(s.replace('/*TEST*/','window.G={pow,POW,usePower,threats,bossDmg,openTy,tyRate,TY,readSave:t=>readSave(t),skinCanvas,net,netJoin,GET:()=>({war:state.war,hunt:state.hunt}),send,updateWar,hiddenNow,edit,startCustom,dayPlay,cloud,party,setParty,startHunt,pin,lvInfo,renderMe,openSheet,state,player,keys,save,startLevel,startMode,update,draw,store,renderHome,wearSkin,winLevel,GROUND_Y,pressJump,speedMult};').replace('@@HERO@@',hero))
+real=s.replace('/*ADMIN*/',R('admin.json')); s=s.replace('/*ADMIN*/',open('tests/test-admin.json').read()); pub=real.replace('/*TEST*/','').replace('@@HERO@@',hero)
+open('out/test.html','w',encoding='utf8').write(s.replace('/*TEST*/','window.G={A,adminSend,adminDo,adminGet,signCmd,openAdmin,isAdmin,lvInfo,cleanSay,xpAt,aMult,foldAns,tryAnswers,worldUp,worldOpen,pow,POW,usePower,threats,bossDmg,openTy,tyRate,TY,readSave:t=>readSave(t),skinCanvas,net,netJoin,GET:()=>({war:state.war,hunt:state.hunt}),send,updateWar,hiddenNow,edit,startCustom,dayPlay,cloud,party,setParty,startHunt,pin,lvInfo,renderMe,openSheet,state,player,keys,save,startLevel,startMode,update,draw,store,renderHome,wearSkin,winLevel,GROUND_Y,pressJump,speedMult};').replace('@@HERO@@',hero))
 
+if os.path.exists('admin-answers.json'):   # the secret answers must never be readable in the game (answer 1 is an everyday phrase, so it is skipped)
+    low=re.sub(r'data:image[^"]*','',pub).lower()
+    for i,spell in enumerate(json.load(open('admin-answers.json',encoding='utf8'))):
+        for w in spell: assert i==0 or w.lower() not in low,'an Admin answer is inside the public version'
 if os.path.exists('family-names.json'):
     fam=json.load(open('family-names.json',encoding='utf8')); words=re.sub(r'data:image[^"]*','',pub)   # {"Curly Cat":"Somebody Cat", ...}
     for a,b in fam.items(): assert not re.search(r'\b%s\b'%re.escape(b.replace(' Cat','')),words,re.I),'a family name is inside the public version'
