@@ -124,11 +124,15 @@ The tests print results to read; they do not all stop on a failure. `ERR` in the
 
 **Known limits.** The robot does not beat everything on Hard, Impossible and Crazy, so some of those may be too hard for anyone. Real game controllers have not been tested.
 
-## Open questions for the designer
+## Answered by the designer
 
-- Angel Cat: the page says "flys and wings" or "wins". Built as wings: it glides and flies for 6 seconds.
-- The 2 h 30 min daily gift pays 100,000 DC, which is far more than anything else. Keep it?
-- Created First Level pays 20.7 DC. Was it meant to be 200?
+- Angel Cat has wings: it glides and flies for 6 seconds.
+- The 2 h 30 min daily gift stays at 100,000 DC.
+- Created First Level pays 20 DC.
+
+## Copyright
+
+All rights reserved, see `LICENSE`. Do not add an open-source licence unless the owner asks.
 
 ## Undo a bad update
 

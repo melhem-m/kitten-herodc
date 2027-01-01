@@ -28,4 +28,4 @@ ACH.push(
  { id:"b2", name:"Beaten Big Chonk", pay:300, how:"Beat Big Chonk", ok:function(){ return beatAny("cb-chonk"); } },
  { id:"b3", name:"Beaten Maestro Meow", pay:350, how:"Beat Maestro Meow", ok:function(){ return beatAny("cb-piano"); } },
  { id:"b4", name:"Beaten King Kat", pay:400, how:"Beat King Kat", ok:function(){ return beatAny("cb-king"); } },
- { id:"made", name:"Created First Level", pay:20.7, how:"Make and save your own level", ok:function(){ return save.levels.length>0; } });
+ { id:"made", name:"Created First Level", pay:20, how:"Make and save your own level", ok:function(){ return save.levels.length>0; } });
