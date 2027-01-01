@@ -1,0 +1,137 @@
+# Kitten Hero Game: guide for the next person (or Claude) working on it
+
+A browser platform game starring Daisy, a fluffy white kitten. One HTML file, no frameworks. It is played mostly on Android tablets by children, so text stays short and friendly.
+
+The ideas arrive as handwritten pages. Read every line, build what it says with the exact prices on the page, and ask about words that could mean two things.
+
+## Rules that must not be broken
+
+1. **A push to `main` is live.** GitHub Pages serves `index.html` within a minute or two. Test first, show the owner what changed, and push only after the owner says yes.
+2. **No family names, ages, photos or contact details in this repository.** It is public, and so is its history. Curly, Ribbon, Daisy Chain and Captain Cat must keep those neutral names here. Players can type their own names under Profile > Name your family cats. Those stay in the saved game.
+3. **Never lose saves.** Keep `SAVE_KEY` (`daisy-kitten-hero-v1`) and the page address. Never rename or reuse a skin, mode, level or achievement `id`. Any new saved field needs a default in `save` (data.js) and a check in `readSave()` (cloud.js).
+4. **Never edit `index.html` by hand.** It is built. Edit `source/src`, then build.
+5. **Everything is drawn by our own code.** No characters, logos, music or pictures from other games, films or brands.
+6. **Keep it gentle.** Cats bop, scratch and make friends. Nobody gets hurt.
+
+## Build
+
+    python3 source/build.py
+
+Needs only Python 3. It writes:
+
+| File | What it is |
+|---|---|
+| `index.html` | The public game |
+| `source/out/test.html` | The same game plus `window.G`, which the tests use |
+| `source/out/Kitten_Hero_Game.html` | A private copy with real names. Only made when `source/family-names.json` exists. Both are in `.gitignore` and must never be committed |
+
+`family-names.json` looks like `{"Curly Cat":"Somebody Cat","Ribbon Cat":"...","Daisy Chain Cat":"...","Captain Cat":"..."}`. When it exists, the build also stops if one of those names is found in the public version.
+
+`build.py` starts from `src/base.html` (the first version of the game) and applies replacements. `rep(old, new)` stops with an error unless `old` is found exactly once, so a failed build usually means two changes touch the same line.
+
+## What is where (`source/src`)
+
+| File | Contents |
+|---|---|
+| `data.js`, `data2.js`, `data3.js` | Levels, modes, prices, difficulties, ranks, gifts, achievements, save defaults. **Most price changes are here** |
+| `skins.js`, `skins2.js`, `skins3.js` | Code that paints each outfit over `hero.png` |
+| `powers.js` | `POW`: each cat's power, the Power button, helper cats |
+| `menu.js` | Home, shop, profile, upgrades, farm, winning, losing and paying coins |
+| `cloud.js` | Saving, save codes, checking a loaded save |
+| `modes.js`, `catboss.js`, `party.js`, `create.js` | Worlds, cat bosses, same-device play and Become the Cat, level creator, Sneaky II, Cats vs Dogs |
+| `world2.js` | Raining Gifts, The King's Party, Cat Tycoon |
+| `net.js` | Two-device lobby and syncing |
+| `web.js` | How devices connect: direct link first, relay second |
+| `home.html`, `extra.css` | Screens and styles |
+| `base.html` | The original engine: movement, collisions, drawing, sound |
+
+To add a skin: `SKINS.push` with a new id, a `PAINT.<id>` function, and a `POW.<id>` entry. Use `skinCanvas(id)` to look at it. Face landmarks on the 705 x 720 picture: eyes (401,227) and (536,219), nose (473,274), chest (470,470).
+
+## Rules of the game so far
+
+**Coins (DC).** Start with 15. A win pays Easy 5, Normal 7.5, Hard 15, Impossible 100, Crazy 500, times the player's rank and any 2x Money. There is no win-streak bonus.
+
+**Modes.** The Sneaky 100, Cat Friends 250, Christmas 275, Cats vs Dogs 285 (pays 750), Sneaky II 345 (pays 400), New Year's 350, DC Farmer 1,000 (player level 5). Cat bosses open at level 10 and pay 500 once a day each. Cat Tycoon is free, just for fun, and never pays DC.
+
+**Specials.** Raining Gifts costs 200 and pays 625 a win. The King's Party is free from level 40 and pays 100.
+
+**Passes.** 2x Speed 7,500, 2x Money 10,000, 2x Stamps 15,000.
+
+**Level creator.** You earn no DC from levels you made. Friends who join and win do.
+
+**Player levels.** Level n needs 100 + 25 x (n - 1) XP. Ranks run from Bronze I to Gold I at level 100.
+
+**Skins and powers**
+
+| Skin | Price | Power |
+|---|---|---|
+| Daisy | Free | No power. Just lovely. |
+| Super Cat | 450 | Fly for 3 seconds |
+| Candy Cat | 575 | Candy rain and sugar rush for 5 seconds |
+| Santa Cat | 750 | Ride the sleigh for 10 seconds |
+| Furry Cat | 1,250 | Fast, plus an extra life |
+| Twins Cat | 3,700 | Your twin attacks, and you are fast |
+| Curly Cat | 4,500 | 2 cats beside you and 2 more hearts |
+| Ribbon Cat | 4,500 | Pulls all cats and treats to you |
+| Ninja Cat | 5,275 | Faster, plus an extra heart |
+| Daisy Chain Cat | 8,700 | Fly for 5 seconds |
+| Captain Cat | 8,800 | Invincible for 3 seconds |
+| Daisy Remastered | 10,000 | Extra life and fast |
+| Angel Cat | 10,500 | Wings! Glide always, fly for 6 seconds |
+| French Cat | 12,500 | Double jump and 3 more hearts |
+| Hamster Cat | 25,000 | Fast, with an extra hamster |
+| Fat Cat | 75,000 | Stomps on anything |
+| Evil Cat | 100,000 | Eats anything. 3 cats can give you their heart |
+| Queen Daisy | 250,000 | 5 cats attack anything |
+| Pianist Cat | 350,000 | Plays music that hits everything |
+| Muscular Cat | 450,000 | 2x strength and 4 more hearts |
+| King Kat | 500,000 | Queen Daisy, 10 guard cats and a scratch sword |
+| President Cat | 650,000 | King Kat and Queen Daisy fight for you |
+
+## Playing on two devices
+
+One device hosts and gets a 5-letter code. Each device runs the level itself and shares its position, picked-up items, boss bops and win.
+
+1. **Direct:** PeerJS 1.5.5 introduces the devices, then they talk to each other. The script is loaded only on Host or Join, and its integrity hash is checked.
+2. **Relay:** if the Wi-Fi blocks direct links, which happened on a real home network, it uses a public MQTT relay after about 4.5 seconds. The data is encrypted with a key made from the game code. A 5-letter code is fine for a game, not for secrets, so never send anything private.
+
+Both are free public services with no guarantee. If joining stops working for everyone, check those first (`PEER_SRC` and `RELAYS` in `web.js`).
+
+Inside a Claude artifact the game uses Claude's own `room` and `db` features instead. Keep both routes working.
+
+## Saves
+
+Saved in the browser with `localStorage`, plus a save code (`KITTEN1.`) the player can copy. Some tablets forget the progress of a game opened as a file, so the web address is the best way to play. A browser and a home-screen icon can keep separate saves.
+
+## Tests
+
+Needs `pip install playwright` and Google Chrome at `/usr/bin/google-chrome` (edit the path at the top of a test for other systems). `two_devices.py` and `powers_specials_tycoon.py` also need `npm install` inside `source/tests`. Build first, then run any of them:
+
+    python3 source/tests/two_devices.py
+
+| Test | Checks |
+|---|---|
+| `levels.py` | A robot plays the levels on each difficulty (slow) |
+| `bosses.py` | Cat bosses can be beaten and are fair (slow) |
+| `party_shop_farm.py` | Same-device play, shop totals, farm |
+| `saving.py` | Saves, save codes, player picker |
+| `two_devices.py` | Direct play, blocked Wi-Fi, no internet script, wrong code, three players |
+| `claude_room_create_war.py` | Play through a Claude room, level creator, Cats vs Dogs |
+| `powers_specials_tycoon.py` | Every power, Raining Gifts, Cat Tycoon |
+| `kings_party.py`, `own_level_pay.py`, `small_screens.py`, `phone_create.py` | What the names say |
+
+The tests print results to read; they do not all stop on a failure. `ERR` in the output means a script error in the game and must be fixed. Screenshots go to `source/tests/shots`.
+
+**Known limits.** The robot does not beat everything on Hard, Impossible and Crazy, so some of those may be too hard for anyone. Real game controllers have not been tested.
+
+## Open questions for the designer
+
+- Angel Cat: the page says "flys and wings" or "wins". Built as wings: it glides and flies for 6 seconds.
+- The 2 h 30 min daily gift pays 100,000 DC, which is far more than anything else. Keep it?
+- Created First Level pays 20.7 DC. Was it meant to be 200?
+
+## Undo a bad update
+
+    git revert <commit> && git push
+
+The site goes back a minute or two later. Saves are not touched.

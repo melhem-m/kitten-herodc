@@ -1,0 +1,2 @@
+const http=require('http');const {WebSocketServer,createWebSocketStream}=require('ws');
+(async()=>{const {Aedes}=await import('aedes');const a=await Aedes.createBroker();a.on('publish',(p)=>{if(!p.topic.startsWith('$'))require('fs').appendFileSync('/tmp/relay.log',p.topic+' '+p.payload.toString().slice(0,60)+'\n')});const s=http.createServer();new WebSocketServer({server:s,handleProtocols:()=>'mqtt'}).on('connection',(w,r)=>{a.handle(createWebSocketStream(w),r)});s.listen(9200,'127.0.0.1');require('peer').PeerServer({host:'127.0.0.1',port:9123,path:'/k'})})();

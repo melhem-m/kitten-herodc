@@ -1,0 +1,6 @@
+source/out/
+source/family-names.json
+source/tests/node_modules/
+source/tests/package-lock.json
+source/tests/shots/
+__pycache__/

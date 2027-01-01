@@ -1,0 +1,2006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Kitten Hero Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#aee3f5; --bg2:#d8f3dc; --panel:#fffdf7; --ink:#26324a; --muted:#5b6b84;
+    --accent:#ff7aa2; --accent-dark:#e75480; --sun:#ffc94d; --mint:#3ecf8e; --sky:#38b6e3;
+    --line:rgba(38,50,74,.12); --shadow:0 18px 40px rgba(31,74,110,.22);
+    --card:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#16233f; --bg2:#1d3350; --panel:#22314f; --ink:#f2f6ff; --muted:#b9c6de;
+      --line:rgba(255,255,255,.16); --shadow:0 18px 40px rgba(0,0,0,.45); --card:#2a3c5e; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 78%);
+    min-height:100svh;
+    padding:14px 14px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto}
+  h1,h2,h3,.display{font-family:"Baloo 2","Nunito",sans-serif;line-height:1.05;margin:0}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+
+  /* ---------- Hero reveal ---------- */
+  .hero{
+    background:var(--panel); border-radius:28px; box-shadow:var(--shadow);
+    padding:26px; display:grid; grid-template-columns:1.05fr .95fr; gap:10px; align-items:center;
+    overflow:hidden; position:relative;
+  }
+  .hero-stage{position:relative;display:grid;place-items:center;min-height:340px}
+  .sunburst{
+    position:absolute;width:min(430px,88vw);aspect-ratio:1;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg, rgba(255,201,77,.55) 0 12deg, rgba(255,201,77,.16) 12deg 24deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0 62%,transparent 71%);
+            mask-image:radial-gradient(circle,#000 0 62%,transparent 71%);
+    animation:spin 46s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-img{
+    position:relative;width:min(380px,80vw);height:auto;
+    filter:drop-shadow(0 16px 14px rgba(38,50,74,.28));
+    animation:bob 2.6s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .paw{position:absolute;width:34px;height:34px;opacity:.5;animation:bob 3s ease-in-out infinite}
+  .paw svg{width:100%;height:100%;fill:var(--accent)}
+  .hero-copy{padding:8px 6px}
+  .kicker{display:inline-block;background:var(--sun);color:#5a3d00;font-weight:900;font-size:.82rem;
+    padding:5px 12px;border-radius:999px;letter-spacing:.02em}
+  .hero-copy h1{font-size:clamp(2.1rem,6vw,3.4rem);font-weight:800;margin:12px 0 8px}
+  .hero-copy p{color:var(--muted);font-weight:700;font-size:1.05rem;line-height:1.45;margin:0 0 16px;max-width:42ch}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800;font-size:.9rem}
+  .stat b{color:var(--accent-dark)}
+  @media (prefers-color-scheme: dark){ .stat b{color:var(--accent)} }
+  .big-btn{
+    border:0;border-radius:999px;padding:16px 34px;min-height:60px;
+    background:linear-gradient(180deg,#ff8fb0,var(--accent-dark));color:#fff;
+    font-family:"Baloo 2",sans-serif;font-size:1.35rem;font-weight:800;
+    box-shadow:0 8px 0 #b93a63, 0 16px 26px rgba(231,84,128,.35);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .big-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #b93a63}
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(76px,auto);gap:12px;max-width:520px}
+  .level-card{border:0;border-radius:20px;padding:14px 16px;min-height:76px;text-align:left;color:#fff;
+    font-family:"Baloo 2",sans-serif;transition:transform .08s ease,box-shadow .08s ease}
+  .level-card:active{transform:translateY(4px)}
+  .level-card .lv{display:block;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
+  .level-card b{display:block;font-size:1.22rem;line-height:1.12;margin:2px 0}
+  .level-card span.sub{display:block;font-family:"Nunito",sans-serif;font-size:.86rem;font-weight:800;opacity:.94;line-height:1.3}
+  .level-card.l1{background:linear-gradient(180deg,#4cc3ec,#2196c9);box-shadow:0 7px 0 #17739c,0 14px 24px rgba(33,150,201,.32)}
+  .level-card.l2{background:linear-gradient(180deg,#ff8fb0,var(--accent-dark));box-shadow:0 7px 0 #b93a63,0 14px 24px rgba(231,84,128,.35)}
+  .level-card.l3{background:linear-gradient(180deg,#3ecf8e,#1f9d63);box-shadow:0 7px 0 #157347,0 14px 24px rgba(31,157,99,.32)}
+  .level-card.l4{background:linear-gradient(180deg,#b478e8,#8450c9);box-shadow:0 7px 0 #5f3596,0 14px 24px rgba(132,80,201,.32)}
+  .level-card.l5{display:block;width:100%;max-width:520px;margin-top:12px;background:linear-gradient(180deg,#454b73,#1d2038);box-shadow:0 7px 0 #10121f,0 14px 24px rgba(29,32,56,.45)}
+  @media (max-width:760px){ .level-card.l5{margin-inline:auto} }
+  .level-card:active{box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .new-badge{display:inline-block;background:var(--sun);color:#5a3d00;font-size:.72rem;font-weight:900;
+    border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:.04em}
+  .hero-copy p.level-note{color:var(--muted);font-weight:800;font-size:.95rem;margin:28px 0 0;line-height:1.4;max-width:48ch}
+  .twists.single{grid-template-columns:minmax(0,440px);justify-content:center}
+  @media (max-width:760px){ .level-grid{margin-inline:auto;text-align:left} .level-note{margin-inline:auto} }
+  @media (max-width:460px){ .level-grid{grid-template-columns:1fr} }
+  .howto{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .howto span{background:var(--card);border:2px dashed var(--line);border-radius:999px;
+    padding:7px 12px;font-weight:800;font-size:.88rem;color:var(--muted)}
+  .howto b{color:var(--ink)}
+
+  /* ---------- Game ---------- */
+  .game{display:none}
+  .game.on{display:block}
+  .hud{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--panel);border-radius:20px;box-shadow:var(--shadow);
+    padding:10px 14px;margin-bottom:12px;
+  }
+  .hud .avatar{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(38,50,74,.3))}
+  .pill{background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:7px 14px;font-weight:900;font-size:.95rem;white-space:nowrap}
+  .pill.level{background:var(--sky);border-color:transparent;color:#fff}
+  .pill .lbl{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin-right:5px}
+  .hud .spacer{flex:1}
+  .icon-btn{
+    width:46px;height:46px;border-radius:50%;border:2px solid var(--line);
+    background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;
+  }
+  .icon-btn svg{width:22px;height:22px;fill:currentColor}
+  .progress{height:14px;background:var(--card);border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:12px}
+  .progress>i{display:block;height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(45deg,var(--mint) 0 14px,#34b87d 14px 28px);
+    transition:width .35s ease}
+  .stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);
+    border:4px solid rgba(255,255,255,.65);background:#8fd8f2}
+  canvas{display:block;width:100%;height:min(58svh,540px);min-height:340px;touch-action:none}
+  .toast{
+    position:absolute;left:50%;top:16px;transform:translate(-50%,-8px);
+    background:rgba(38,50,74,.88);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:700;
+    font-size:clamp(1rem,3.4vw,1.4rem);padding:10px 20px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+    max-width:92%;text-align:center;z-index:5;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .goal-line{
+    display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-weight:900;font-size:1.02rem;
+  }
+  .goal-line .dot{width:14px;height:14px;border-radius:50%;background:var(--sun);border:3px solid #e0a52e;flex:none}
+
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:14px}
+  .pad{display:flex;gap:12px}
+  .ctl{
+    width:76px;height:76px;border-radius:24px;border:0;color:#fff;
+    background:linear-gradient(180deg,#4cc3ec,#2196c9);
+    box-shadow:0 7px 0 #17739c,0 14px 22px rgba(33,150,201,.35);
+    display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .ctl svg{width:34px;height:34px;fill:#fff;pointer-events:none}
+  .ctl.jump{width:92px;height:92px;border-radius:50%;
+    background:linear-gradient(180deg,#ff8fb0,var(--accent-dark));
+    box-shadow:0 7px 0 #b93a63,0 14px 22px rgba(231,84,128,.4);
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.05rem}
+  .ctl.pressed,.ctl:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .keys-hint{color:var(--muted);font-weight:800;font-size:.9rem;text-align:center;flex:1}
+  @media (max-width:640px){
+    .keys-hint{display:none} .ctl{width:70px;height:70px} .ctl.jump{width:88px;height:88px}
+    .hud{gap:7px;padding:9px 11px}
+    .hud .avatar{width:38px;height:38px}
+    .pill{padding:6px 10px;font-size:.86rem}
+    .icon-btn{width:42px;height:42px}
+  }
+
+  /* ---------- Win / twists ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:6;display:none;place-items:center;
+    background:rgba(24,34,58,.55);backdrop-filter:blur(3px);padding:16px;overflow:auto;
+  }
+  .overlay.on{display:grid}
+  .win-card{background:var(--panel);border-radius:26px;box-shadow:var(--shadow);
+    padding:24px 22px;max-width:760px;width:100%;text-align:center;margin:auto}
+  .win-card .hero-mini{width:118px;height:auto;filter:drop-shadow(0 10px 10px rgba(38,50,74,.3));
+    animation:bob 2.2s ease-in-out infinite}
+  .win-card h2{font-size:clamp(1.7rem,5vw,2.5rem);font-weight:800}
+  .stars{font-size:2rem;letter-spacing:.25em;color:var(--sun);text-shadow:0 2px 0 #e0a52e;line-height:1.2}
+  .win-card p{color:var(--muted);font-weight:800;margin:6px 0 4px}
+  .win-card h3{font-size:1.25rem;margin:18px 0 12px}
+  .twists{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .twist{
+    border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;
+    padding:16px 12px 14px;text-align:center;min-height:150px;
+    transition:transform .12s ease,border-color .12s ease;
+  }
+  .twist:hover,.twist:focus-visible{transform:translateY(-4px);border-color:var(--accent)}
+  .twist .glyph{font-size:2.1rem;line-height:1;display:block;margin-bottom:8px}
+  .twist b{font-family:"Baloo 2",sans-serif;font-size:1.12rem;display:block;line-height:1.15}
+  .twist span{display:block;color:var(--muted);font-weight:700;font-size:.88rem;line-height:1.35;margin-top:6px}
+  .twist .tag{display:inline-block;margin-top:10px;background:var(--bg2);color:var(--ink);
+    border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:900}
+  .replay{margin-top:16px;background:none;border:0;color:var(--muted);font-weight:900;
+    text-decoration:underline;min-height:44px;padding:8px 14px;font-size:.95rem}
+  /* ---------- Ending scene ---------- */
+  .ending-scene{display:none;margin:4px auto 6px;max-width:640px}
+  .ending-scene.on{display:block}
+  .ending-scene svg{width:100%;height:auto;display:block;border-radius:20px}
+  .ending-btns{display:none;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+  .ending-btns.on{display:flex}
+  .ending-btn{border:0;border-radius:999px;padding:14px 26px;min-height:56px;
+    font-family:"Baloo 2",sans-serif;font-size:1.12rem;font-weight:800;color:#fff;
+    transition:transform .08s ease,box-shadow .08s ease}
+  .ending-btn:active{transform:translateY(4px)}
+  .ending-btn.primary{background:linear-gradient(180deg,#ff8fb0,var(--accent-dark));
+    box-shadow:0 7px 0 #b93a63,0 14px 24px rgba(231,84,128,.35)}
+  .ending-btn.secondary{background:linear-gradient(180deg,#4cc3ec,#2196c9);
+    box-shadow:0 7px 0 #17739c,0 14px 24px rgba(33,150,201,.32)}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;padding:20px 16px 24px}
+    .hero-stage{min-height:280px}
+    .hero-copy{text-align:center}
+    .hero-copy p{margin-inline:auto}
+    .stats,.howto{justify-content:center}
+    .twists{grid-template-columns:1fr}
+    .twist{min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:14px;text-align:left;align-items:center}
+    .twist .glyph{margin:0}
+    canvas{height:min(54svh,500px)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .sunburst,.hero-img,.paw,.win-card .hero-mini{animation:none}
+  }
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero reveal: shown first -->
+  <section class="hero" id="heroScreen" aria-label="Meet your hero">
+    <div class="hero-stage">
+      <div class="sunburst" aria-hidden="true"></div>
+      <span class="paw" style="left:6%;top:12%" aria-hidden="true"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="18" cy="44" rx="10" ry="14" transform="rotate(-18 18 44)"/><ellipse cx="39" cy="30" rx="10" ry="15" transform="rotate(-6 39 30)"/><ellipse cx="62" cy="30" rx="10" ry="15" transform="rotate(6 62 30)"/><ellipse cx="83" cy="44" rx="10" ry="14" transform="rotate(18 83 44)"/></svg></span>
+      <span class="paw" style="right:5%;bottom:14%;animation-delay:.7s" aria-hidden="true"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="18" cy="44" rx="10" ry="14" transform="rotate(-18 18 44)"/><ellipse cx="39" cy="30" rx="10" ry="15" transform="rotate(-6 39 30)"/><ellipse cx="62" cy="30" rx="10" ry="15" transform="rotate(6 62 30)"/><ellipse cx="83" cy="44" rx="10" ry="14" transform="rotate(18 83 44)"/></svg></span>
+      <img class="hero-img" src="data:image/png;base64,<<DATA1:657710>>" alt="Your hero: a fluffy white kitten with big dark eyes, pink ears and a huge fluffy tail" />
+    </div>
+    <div class="hero-copy">
+      <span class="kicker">Meet your hero!</span>
+      <h1>The Fluffy White Kitten</h1>
+      <p>Drawn from your photo — mega fluff, giant tail, and ready for adventure. This exact kitten is the hero you'll play as, all the way to meeting the friendly bosses.</p>
+      <div class="stats">
+        <span class="stat">Superpower <b>Mega fluff</b></span>
+        <span class="stat">Speed <b>Zoomies</b></span>
+        <span class="stat">Weakness <b>Treats</b></span>
+      </div>
+      <div class="level-grid" role="group" aria-label="Choose a level">
+        <button class="level-card l1" id="startBtn" type="button">
+          <span class="lv">Level 1</span><b>Sunny Meadow</b>
+          <span class="sub">Collect paw treats, reach the basket</span>
+        </button>
+        <button class="level-card l2" id="startBtn2" type="button">
+          <span class="lv">Level 2<span class="new-badge">NEW</span></span><b>Yarn Ball Bounce</b>
+          <span class="sub">Boing on giant yarn balls, dodge the rollers</span>
+        </button>
+        <button class="level-card l3" id="startBtn3" type="button">
+          <span class="lv">Level 3 · Boss<span class="new-badge">NEW</span></span><b>Meet the Boy</b>
+          <span class="sub">He's tossing treats — collect them and say hi!</span>
+        </button>
+        <button class="level-card l4" id="startBtn4" type="button">
+          <span class="lv">Level 4 · Boss</span><b>Meet the Girl</b>
+          <span class="sub">Bounce the yarn, gather hearts, get a cuddle</span>
+        </button>
+      </div>
+      <button class="level-card l5" id="startBtn5" type="button">
+        <span class="lv">Level 5 · Final Boss<span class="new-badge">NEW</span></span><b>The Black Cat</b>
+        <span class="sub">Miaow! A funny friendly scratch-and-pounce fight before home — then the big hug ending</span>
+      </button>
+      <p class="level-note">Play them in order, or jump straight to any level — nothing is locked. Level 5 is the grand finale!</p>
+      <div class="howto">
+        <span><b>← →</b> or buttons to run</span>
+        <span><b>↑ / Space</b> to jump</span>
+        <span>Land on yarn balls to bounce</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section class="game" id="gameScreen" aria-label="Kitten Hero game">
+    <div class="hud">
+      <img class="avatar" src="data:image/png;base64,<<DATA2:657710>>" alt="" />
+      <span class="pill level" id="levelPill">Level 1</span>
+      <span class="pill"><span class="lbl">Score</span><span id="scoreVal">0</span></span>
+      <span class="pill"><span class="lbl" id="collectLbl">Treats</span><span id="collectVal">0 / 5</span></span>
+      <span class="pill"><span class="lbl">Time</span><span id="timeVal">0:00</span></span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="homeBtn" type="button" aria-label="Back to level select">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 11h2.8v9.5h5.4v-6h2.6v6h5.4V11h2.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off"></button>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game"></button>
+      <button class="icon-btn" id="restartBtn" type="button" aria-label="Restart level">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L6.5 5.5 12 10V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-7z"/></svg>
+      </button>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+
+    <div class="stage" id="stage">
+      <canvas id="cv" aria-label="Game area. Use arrow keys or the on-screen buttons to run and jump."></canvas>
+      <div class="toast" id="toast" aria-hidden="true"></div>
+
+      <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+        <div class="win-card">
+          <img class="hero-mini" src="data:image/png;base64,<<DATA3:657710>>" alt="" />
+          <div class="stars" aria-hidden="true">★★★</div>
+          <h2 id="winTitle">Level complete!</h2>
+          <p id="winText">You did it!</p>
+          <div class="ending-scene" id="endingScene" role="img"
+               aria-label="The ending: the boy and the girl hug the fluffy white kitten together in front of their home, with their new friend the black cat beside them.">
+            <svg viewBox="0 0 640 310" aria-hidden="true">
+              <defs>
+                <linearGradient id="endSky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#ffe9f2"/>
+                </linearGradient>
+              </defs>
+              <rect width="640" height="310" fill="url(#endSky)"/>
+              <circle cx="74" cy="52" r="30" fill="#ffc94d"/>
+              <circle cx="64" cy="47" r="3.6" fill="#8a5a00"/><circle cx="84" cy="47" r="3.6" fill="#8a5a00"/>
+              <path d="M62 58 Q74 68 86 58" fill="none" stroke="#8a5a00" stroke-width="3.5" stroke-linecap="round"/>
+              <ellipse cx="560" cy="56" rx="52" ry="20" fill="#ffffff" opacity=".92"/>
+              <ellipse cx="96" cy="104" rx="44" ry="16" fill="#ffffff" opacity=".85"/>
+              <!-- home -->
+              <rect x="228" y="88" width="184" height="128" rx="10" fill="#fff3d9"/>
+              <path d="M212 94 L320 26 L428 94 Z" fill="#e75480"/>
+              <rect x="292" y="142" width="56" height="74" rx="8" fill="#8a5a30"/>
+              <rect x="300" y="150" width="40" height="66" rx="6" fill="#ffd94d"/>
+              <circle cx="334" cy="184" r="4" fill="#8a5a30"/>
+              <rect x="244" y="112" width="36" height="36" rx="7" fill="#aee3f5" stroke="#8a5a30" stroke-width="4"/>
+              <rect x="360" y="112" width="36" height="36" rx="7" fill="#aee3f5" stroke="#8a5a30" stroke-width="4"/>
+              <rect x="282" y="98" width="76" height="26" rx="8" fill="#8a5a30"/>
+              <text x="320" y="117" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="17" fill="#fff6e3">HOME</text>
+              <!-- ground + path -->
+              <path d="M0 216 Q160 192 320 212 Q480 232 640 210 L640 310 L0 310 Z" fill="#63c982"/>
+              <path d="M292 310 L312 216 L330 216 L356 310 Z" fill="#f2d5a0"/>
+              <g fill="#ff8fb0"><circle cx="52" cy="258" r="6"/><circle cx="118" cy="282" r="6"/><circle cx="540" cy="266" r="6"/><circle cx="596" cy="290" r="6"/></g>
+              <g fill="#ffd94d"><circle cx="84" cy="290" r="5"/><circle cx="500" cy="292" r="5"/><circle cx="160" cy="252" r="5"/></g>
+              <!-- boy (teal outfit) -->
+              <g>
+                <path d="M196 252 L192 288 M224 252 L228 288" stroke="#f4c69a" stroke-width="16" stroke-linecap="round"/>
+                <rect x="176" y="284" width="30" height="13" rx="6" fill="#ffffff"/>
+                <rect x="214" y="284" width="30" height="13" rx="6" fill="#ffffff"/>
+                <rect x="182" y="228" width="56" height="34" rx="10" fill="#4a9db8"/>
+                <rect x="178" y="168" width="64" height="68" rx="17" fill="#63b8cf"/>
+                <path d="M238 188 Q272 196 288 214" fill="none" stroke="#63b8cf" stroke-width="19" stroke-linecap="round"/>
+                <path d="M182 190 Q162 216 170 238" fill="none" stroke="#63b8cf" stroke-width="19" stroke-linecap="round"/>
+                <circle cx="210" cy="132" r="34" fill="#f4c69a"/>
+                <path d="M176 130 A34 34 0 0 1 244 130 L244 118 A34 30 0 0 0 176 118 Z" fill="#6b4226"/>
+                <circle cx="186" cy="108" r="13" fill="#6b4226"/><circle cx="210" cy="100" r="14" fill="#6b4226"/><circle cx="234" cy="108" r="13" fill="#6b4226"/>
+                <circle cx="198" cy="136" r="3.6" fill="#26324a"/><circle cx="222" cy="136" r="3.6" fill="#26324a"/>
+                <path d="M199 146 Q210 156 221 146" fill="none" stroke="#26324a" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="188" cy="147" r="6.5" fill="#ff8aaa" opacity=".55"/><circle cx="232" cy="147" r="6.5" fill="#ff8aaa" opacity=".55"/>
+              </g>
+              <!-- girl (long brown hair, cream sweater) -->
+              <g>
+                <rect x="388" y="96" width="88" height="142" rx="42" fill="#6b4226"/>
+                <path d="M418 254 L414 288 M446 254 L450 288" stroke="#f4c69a" stroke-width="15" stroke-linecap="round"/>
+                <rect x="398" y="284" width="30" height="13" rx="6" fill="#8450c9"/>
+                <rect x="436" y="284" width="30" height="13" rx="6" fill="#8450c9"/>
+                <path d="M400 222 L464 222 L476 258 L388 258 Z" fill="#b83a4e"/>
+                <path d="M414 222 L408 258 M432 222 L432 258 M450 222 L456 258 M394 240 L470 240" stroke="#ffffff" stroke-width="3" opacity=".5"/>
+                <rect x="396" y="166" width="72" height="64" rx="18" fill="#fff6e3"/>
+                <path d="M424 196 a13 13 0 1 1 13 13 a7 7 0 1 0 -7 -7" fill="none" stroke="#2e6fd8" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M400 188 Q368 196 352 214" fill="none" stroke="#fff6e3" stroke-width="20" stroke-linecap="round"/>
+                <path d="M464 190 Q484 216 476 238" fill="none" stroke="#fff6e3" stroke-width="20" stroke-linecap="round"/>
+                <circle cx="432" cy="132" r="33" fill="#f4c69a"/>
+                <path d="M399 130 A33 33 0 0 1 465 130 L465 116 A33 29 0 0 0 399 116 Z" fill="#6b4226"/>
+                <rect x="396" y="112" width="16" height="80" rx="8" fill="#6b4226"/>
+                <rect x="452" y="112" width="16" height="80" rx="8" fill="#6b4226"/>
+                <circle cx="432" cy="102" r="17" fill="#6b4226"/>
+                <circle cx="420" cy="136" r="3.6" fill="#26324a"/><circle cx="444" cy="136" r="3.6" fill="#26324a"/>
+                <path d="M406 131 l-5 -4 M458 131 l5 -4" stroke="#26324a" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M421 146 Q432 156 443 146" fill="none" stroke="#26324a" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="410" cy="147" r="6.5" fill="#ff8aaa" opacity=".55"/><circle cx="454" cy="147" r="6.5" fill="#ff8aaa" opacity=".55"/>
+              </g>
+              <!-- the exact white kitten hero, hugged between them -->
+              <image href="data:image/png;base64,<<DATA4:657710>>" x="272" y="176" width="96" height="98"/>
+              <!-- black cat friend, waving -->
+              <g>
+                <path d="M520 262 Q556 250 550 214" fill="none" stroke="#232334" stroke-width="13" stroke-linecap="round"/>
+                <ellipse cx="512" cy="258" rx="36" ry="30" fill="#232334"/>
+                <path d="M540 238 Q562 222 560 198" fill="none" stroke="#232334" stroke-width="14" stroke-linecap="round"/>
+                <circle cx="560" cy="194" r="10" fill="#232334"/>
+                <circle cx="512" cy="208" r="29" fill="#232334"/>
+                <path d="M490 190 L484 162 L506 178 Z" fill="#232334"/>
+                <path d="M534 190 L540 162 L518 178 Z" fill="#232334"/>
+                <path d="M491 184 L488 170 L500 179 Z" fill="#ff9ec4"/>
+                <path d="M533 184 L536 170 L524 179 Z" fill="#ff9ec4"/>
+                <circle cx="501" cy="206" r="5.5" fill="#7ee787"/><circle cx="523" cy="206" r="5.5" fill="#7ee787"/>
+                <circle cx="501" cy="206" r="2.4" fill="#14141f"/><circle cx="523" cy="206" r="2.4" fill="#14141f"/>
+                <path d="M508 216 L516 216 L512 221 Z" fill="#ff8fb0"/>
+                <path d="M512 221 Q506 228 500 223 M512 221 Q518 228 524 223" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M486 214 L466 210 M487 220 L468 222 M538 214 L558 210 M537 220 L556 222" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="512" cy="236" r="6" fill="#ffc94d"/>
+                <ellipse cx="492" cy="286" rx="13" ry="7" fill="#232334"/>
+                <ellipse cx="528" cy="286" rx="13" ry="7" fill="#232334"/>
+              </g>
+              <!-- floating hearts -->
+              <g fill="#ff5c8a">
+                <path d="M320 168 c-4-10-22-8-22 3 c0 9 12 14 22 22 c10-8 22-13 22-22 c0-11-18-13-22-3z" transform="translate(-58,-64) scale(.8)"/>
+                <path d="M320 168 c-4-10-22-8-22 3 c0 9 12 14 22 22 c10-8 22-13 22-22 c0-11-18-13-22-3z" transform="translate(88,-96) scale(.65)"/>
+                <path d="M320 168 c-4-10-22-8-22 3 c0 9 12 14 22 22 c10-8 22-13 22-22 c0-11-18-13-22-3z" transform="translate(150,-40) scale(.55)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="ending-btns" id="endingBtns">
+            <button class="ending-btn primary" id="playAgainBtn" type="button">▶ Play again from Level 1</button>
+            <button class="ending-btn secondary" id="endingHomeBtn" type="button">Back to level select</button>
+          </div>
+          <h3 id="twistHeading">Pick a twist for Level 2</h3>
+          <div class="twists" id="twistCards"></div>
+          <button class="replay" id="replayBtn" type="button">Replay this level instead</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="goal-line"><span class="dot" aria-hidden="true"></span><span id="goalText">Collect every treat, then hop into the cozy basket at the end!</span></p>
+
+    <div class="controls">
+      <div class="pad">
+        <button class="ctl" id="btnLeft" type="button" aria-label="Run left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5 2-2L12.5 12l5-5.5z"/></svg>
+        </button>
+        <button class="ctl" id="btnRight" type="button" aria-label="Run right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 4.5 7.5 7.5-7.5 7.5-2-2 5-5.5-5-5.5z"/></svg>
+        </button>
+      </div>
+      <div class="keys-hint">Keyboard: ← → run &nbsp;·&nbsp; ↑ / Space jump &nbsp;·&nbsp; P pause</div>
+      <button class="ctl jump" id="btnJump" type="button" aria-label="Jump">JUMP</button>
+    </div>
+    <p class="sr-only" id="liveRegion" aria-live="polite"></p>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============================== data ============================== */
+var BASE = {
+  id:"meadow", name:"Sunny Meadow", glyph:"☀", tag:"Level 1 · Easy",
+  desc:"A gentle meadow romp. Collect the paw treats and reach the basket.",
+  collect:"treat", collectLabel:"Treats", itemName:"paw treats",
+  sky:["#7fd4f7","#d9f6e3"], hill:"#8fe0a8", hill2:"#63c982",
+  ground:"#7a5230", groundTop:"#4fbf67", platform:"#b07a45", platformTop:"#57c96e",
+  accent:"#ff7aa2", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"flowers"
+};
+var TWISTS = [
+  { id:"moonlight", name:"Moonlight Garden", glyph:"☾", tag:"Night adventure",
+    desc:"The garden glows at night. Gather the fallen stars under the moon.",
+    collect:"star", collectLabel:"Stars", itemName:"stars",
+    sky:["#1d2a5e","#4a4a8f"], hill:"#2e4470", hill2:"#24365c",
+    ground:"#3a3358", groundTop:"#4c5f8f", platform:"#5a4a7a", platformTop:"#7a6aa8",
+    accent:"#ffd94d", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"fireflies" },
+  { id:"yarn", name:"Yarn Ball Bounce", glyph:"◎", tag:"Watch out — boing!",
+    desc:"Giant yarn balls roll around and gently bump you. Collect the pink yarn!",
+    collect:"yarn", collectLabel:"Yarn", itemName:"yarn balls",
+    sky:["#ffd9ec","#fff3d9"], hill:"#ffb8d1", hill2:"#ff93b8",
+    ground:"#8a5a44", groundTop:"#ffb8d1", platform:"#c98aa6", platformTop:"#ffd0e2",
+    accent:"#ff5c8a", gravity:1650, jump:795, friction:0.80, hazard:"yarn", decor:"flowers", bouncy:true },
+  { id:"bubbles", name:"Bubble Rain", glyph:"○", tag:"Floaty jumps",
+    desc:"Bubbles drift down and your jumps turn floaty. Pop every bubble!",
+    collect:"bubble", collectLabel:"Bubbles", itemName:"bubbles",
+    sky:["#a8e6ff","#e3fbff"], hill:"#9fe3d8", hill2:"#6fd3c4",
+    ground:"#5a7a8a", groundTop:"#8fe8d8", platform:"#7ab8c9", platformTop:"#b8f0e8",
+    accent:"#38b6e3", gravity:1020, jump:640, friction:0.80, hazard:null, decor:"bubbles" },
+  { id:"rainbow", name:"Rainbow Platforms", glyph:"◠", tag:"Springy pads",
+    desc:"Rainbow platforms and springy pads bounce you sky-high for hearts.",
+    collect:"heart", collectLabel:"Hearts", itemName:"hearts",
+    sky:["#b8e6ff","#ffe3f2"], hill:"#b8f0b8", hill2:"#8fe0a8",
+    ground:"#7a5230", groundTop:"#57c96e", platform:"#ff9ec4", platformTop:"#ffd94d",
+    accent:"#ff5c8a", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"rainbow", springs:true },
+  { id:"butterfly", name:"Butterfly Chase", glyph:"Ƹ̵̡Ӝ̵̨̄Ʒ", tag:"They flutter away!",
+    desc:"Butterflies flutter up and down — time your jumps to catch them all.",
+    collect:"butterfly", collectLabel:"Butterflies", itemName:"butterflies",
+    sky:["#9fe8ff","#eaffd9"], hill:"#a8ec9e", hill2:"#74d67e",
+    ground:"#7a5230", groundTop:"#4fbf67", platform:"#b07a45", platformTop:"#57c96e",
+    accent:"#b478e8", gravity:1650, jump:815, friction:0.80, hazard:null, decor:"flowers", flutter:true },
+  { id:"snow", name:"Snowy Paws", glyph:"❄", tag:"Slippery!",
+    desc:"Fresh snow makes the ground slippery. Slide and gather snowflakes.",
+    collect:"snowflake", collectLabel:"Snowflakes", itemName:"snowflakes",
+    sky:["#c9e8ff","#f4fbff"], hill:"#e8f4ff", hill2:"#cfe6f7",
+    ground:"#7a94ad", groundTop:"#ffffff", platform:"#a8c4dd", platformTop:"#ffffff",
+    accent:"#38b6e3", gravity:1650, jump:795, friction:0.965, hazard:null, decor:"snow" },
+  { id:"fish", name:"Golden Fish Pond", glyph:"><>", tag:"Double points",
+    desc:"Golden fish are worth double! Splashy puddles slow your paws down.",
+    collect:"fish", collectLabel:"Fish", itemName:"golden fish",
+    sky:["#8fe3f7","#d9fff2"], hill:"#8fe0c8", hill2:"#5fc9a8",
+    ground:"#6b7a4a", groundTop:"#57c98e", platform:"#8a9a5a", platformTop:"#74d6a0",
+    accent:"#ffb52e", gravity:1650, jump:795, friction:0.80, hazard:"puddles", decor:"pond", doublePoints:true },
+  { id:"clouds", name:"Cloud Hop", glyph:"☁", tag:"Super jumps",
+    desc:"Bounce across the clouds with super-high jumps and collect stars.",
+    collect:"star", collectLabel:"Stars", itemName:"stars",
+    sky:["#8fd0ff","#e8f7ff"], hill:"#cfeaff", hill2:"#a8dcff",
+    ground:"#8aa8c9", groundTop:"#ffffff", platform:"#ffffff", platformTop:"#ffffff",
+    accent:"#ffc94d", gravity:1480, jump:900, friction:0.80, hazard:null, decor:"clouds", springs:true },
+  { id:"treats", name:"Treat Trail Deluxe", glyph:"✿", tag:"Treats everywhere",
+    desc:"A trail of extra treats at sunset. A speedy, snacky sprint home.",
+    collect:"treat", collectLabel:"Treats", itemName:"paw treats",
+    sky:["#ffb37a","#ffe8c9"], hill:"#e89a7a", hill2:"#d67a63",
+    ground:"#6b4230", groundTop:"#8fbf57", platform:"#a86a45", platformTop:"#a8d66e",
+    accent:"#ff7a4d", gravity:1650, jump:815, friction:0.80, hazard:null, decor:"flowers" }
+];
+
+/* Friendly boss levels: the other characters from the photo, drawn as
+   cute cartoon friends (boy with his treat tube, girl in her cream sweater). */
+var BOY_BOSS = {
+  id:"boy-boss", name:"Meet the Boy", glyph:"★", tag:"Level 3 · Friendly boss",
+  desc:"The boy is tossing treats your way! Collect every paw treat, dodge the flying snacks, then run up and say hi.",
+  collect:"treat", collectLabel:"Treats", itemName:"paw treats",
+  sky:["#8fe3f7","#e2f7d9"], hill:"#8fe0a8", hill2:"#5fc982",
+  ground:"#7a5230", groundTop:"#4fbf67", platform:"#b07a45", platformTop:"#57c96e",
+  accent:"#1f9d63", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"flowers", boss:"boy"
+};
+var GIRL_BOSS = {
+  id:"girl-boss", name:"Meet the Girl", glyph:"♥", tag:"Level 4 · Friendly boss",
+  desc:"The girl is bouncing yarn balls for you to play with! Boing high, gather every heart, then come in for a cuddle.",
+  collect:"heart", collectLabel:"Hearts", itemName:"hearts",
+  sky:["#d9c2ff","#ffe3f2"], hill:"#c9a8ec", hill2:"#a87fd6",
+  ground:"#6b4a5e", groundTop:"#c98ab8", platform:"#9a6ab8", platformTop:"#e8c4f2",
+  accent:"#8450c9", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"flowers", boss:"girl", bouncy:true
+};
+/* Final boss: a funny, friendly black cat racing the kitten home.
+   Collect 5 friendship hearts + pounce on her 3 times to fill the
+   Friendship meter (8) and turn the scratch fight into a friendship. */
+var BLACK_CAT = {
+  id:"black-cat", name:"The Black Cat", glyph:"♥", tag:"Level 5 · Final boss",
+  desc:"Miaow! The black cat wants to reach home first! Dodge her playful paw swipes, collect friendship hearts, and pounce on her to make friends.",
+  collect:"heart", collectLabel:"Friendship", itemName:"friendship hearts",
+  sky:["#ffb37a","#ffe9f2"], hill:"#c98ab8", hill2:"#9a6ab8",
+  ground:"#5e4460", groundTop:"#7fc96e", platform:"#a86a8a", platformTop:"#ffc4da",
+  accent:"#e75480", gravity:1650, jump:795, friction:0.80, hazard:null, decor:"flowers", boss:"blackcat"
+};
+function themeById(id){
+  if(BASE.id===id) return BASE;
+  if(BOY_BOSS.id===id) return BOY_BOSS;
+  if(GIRL_BOSS.id===id) return GIRL_BOSS;
+  if(BLACK_CAT.id===id) return BLACK_CAT;
+  for(var i=0;i<TWISTS.length;i++) if(TWISTS[i].id===id) return TWISTS[i];
+  return BASE;
+}
+/* Campaign order: Meadow -> Yarn -> Boy boss -> Girl boss -> twist levels */
+var CAMPAIGN_NEXT = { "meadow":"yarn", "yarn":"boy-boss", "boy-boss":"girl-boss", "girl-boss":"black-cat" };
+
+/* ============================== setup ============================== */
+var $ = function(id){ return document.getElementById(id); };
+var canvas = $("cv"), ctx = canvas.getContext("2d");
+var heroImg = new Image(); heroImg.src = "data:image/png;base64,<<DATA5:657710>>";
+var VIEW_H = 540, VIEW_W = 960;
+var GROUND_Y = 462;
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var state = {
+  playing:false, paused:false, won:false,
+  level:1, theme:BASE, score:0, scoreAtLevelStart:0,
+  time:0, camX:0, shake:0, msgTimer:0, hintCooldown:0,
+  worldW:2300, platforms:[], items:[], hazards:[], springs:[], puddles:[],
+  bouncers:[], boss:null, shots:[], boinged:false, scratch:null,
+  decor:[], particles:[], collected:0, total:5, goalX:2050,
+  offeredTwists:[]
+};
+var player = { x:70, y:GROUND_Y-96, w:96, h:98, vx:0, vy:0, face:1, grounded:true,
+               runPhase:0, squash:0, invuln:0, coyote:0, jumpBuffer:0 };
+var keys = { left:false, right:false };
+var touch = { left:false, right:false };
+
+/* ============================== sound ============================== */
+var audioCtx = null, soundOn = true;
+function beep(freqA, freqB, dur, type, vol, delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type||"sine";
+    o.frequency.setValueAtTime(freqA, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(freqB,1), t+dur);
+    g.gain.setValueAtTime(vol||0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+/* a little synthesized miaow: pitch scoops up, then slides down */
+function meow(base, vol, delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(base*0.78, t);
+    o.frequency.exponentialRampToValueAtTime(base*1.28, t+0.13);
+    o.frequency.exponentialRampToValueAtTime(base*0.68, t+0.42);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol||0.13, t+0.07);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.46);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+0.5);
+  }catch(e){}
+}
+function sfx(name){
+  if(name==="jump") beep(320,720,0.18,"sine",0.10);
+  else if(name==="collect"){ beep(880,880,0.10,"sine",0.12); beep(1318,1318,0.16,"sine",0.12,0.07); }
+  else if(name==="bump") beep(220,110,0.20,"triangle",0.14);
+  else if(name==="spring") beep(300,1150,0.28,"sine",0.12);
+  else if(name==="win"){ [523,659,784,1046].forEach(function(f,i){ beep(f,f,0.22,"triangle",0.13,i*0.13); }); }
+  else if(name==="click") beep(660,880,0.08,"sine",0.08);
+  else if(name==="meow") meow(660,0.13);
+  else if(name==="meowHigh") meow(920,0.13);
+  else if(name==="meowSoft") meow(560,0.07);
+  else if(name==="scratch") beep(1500,420,0.16,"sawtooth",0.04);
+  else if(name==="purr"){ [0,0.1,0.2,0.3,0.4].forEach(function(d){ beep(98,82,0.08,"triangle",0.14,d); }); }
+}
+
+/* ============================== helpers ============================== */
+function mulberry(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31 + s.charCodeAt(i))|0; return Math.abs(h); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function fmtTime(s){ var m=Math.floor(s/60), r=Math.floor(s%60); return m+":"+(r<10?"0":"")+r; }
+function announce(msg){ $("liveRegion").textContent = msg; }
+var toastTimer = null;
+function toast(msg, ms){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, ms||2400);
+}
+
+/* ============================== level building ============================== */
+function buildLevel(level, theme){
+  state.level = level; state.theme = theme;
+  state.won = false; state.paused = false; state.time = 0;
+  state.scoreAtLevelStart = state.score;
+  state.worldW = theme.id==="black-cat" ? 2620 : Math.min(2300 + (level-1)*180, 3300);
+  state.goalX = state.worldW - 240;
+  var rng = mulberry(hashStr(theme.id) + level*7919);
+
+  /* platforms: gentle steps, always reachable */
+  state.platforms = [];
+  var heights = [GROUND_Y-88, GROUND_Y-162, GROUND_Y-88, GROUND_Y-150, GROUND_Y-88, GROUND_Y-168, GROUND_Y-96];
+  var x = 420, i = 0;
+  while(x < state.goalX - 260){
+    var w = 150 + rng()*60;
+    state.platforms.push({ x:x, y:heights[i % heights.length], w:w, h:22, hue:rng() });
+    x += w + 150 + rng()*90; i++;
+  }
+
+  /* collectibles: some on the ground path, the rest on platforms.
+     Final level: Friendship meter = 5 hearts to collect + 3 pounces. */
+  state.total = theme.id==="black-cat" ? 8 : theme.boss ? 6 : Math.min(4 + level, 10);
+  var itemCount = theme.id==="black-cat" ? 5 : state.total;
+  state.collected = 0;
+  state.items = [];
+  var groundSpots = [330, state.goalX - 130];
+  groundSpots.forEach(function(gx){
+    state.items.push({ x:gx, y:GROUND_Y-46, got:false, phase:rng()*6.28, baseY:GROUND_Y-46 });
+  });
+  var platItems = itemCount - groundSpots.length;
+  var step = Math.max(1, Math.floor(state.platforms.length / Math.max(platItems,1)));
+  for(var k=0;k<platItems;k++){
+    var p = state.platforms[Math.min(k*step, state.platforms.length-1)];
+    var iy = p.y - 48;
+    state.items.push({ x:p.x + p.w/2, y:iy, got:false, phase:rng()*6.28, baseY:iy });
+  }
+  /* any leftovers (very short platform list) go on the ground */
+  while(state.items.length < itemCount){
+    var gx2 = 600 + rng()*(state.goalX-800);
+    state.items.push({ x:gx2, y:GROUND_Y-46, got:false, phase:rng()*6.28, baseY:GROUND_Y-46 });
+  }
+
+  /* hazards / extras by twist */
+  state.hazards = []; state.springs = []; state.puddles = [];
+  if(theme.hazard === "yarn"){
+    var n = Math.min(1 + level, 4);
+    for(var hIdx=0;hIdx<n;hIdx++){
+      var hx = 700 + hIdx*((state.goalX-1000)/Math.max(n,1)) + rng()*120;
+      state.hazards.push({ x:hx, y:GROUND_Y-27, r:27, min:hx-150, max:hx+150,
+                           dir:hIdx%2? -1:1, speed:95+level*8, rot:0 });
+    }
+  }
+  if(theme.hazard === "puddles"){
+    for(var pIdx=0;pIdx<4;pIdx++)
+      state.puddles.push({ x:620 + pIdx*((state.goalX-900)/4) + rng()*100, w:150+rng()*70 });
+  }
+  if(theme.springs){
+    for(var sIdx=0;sIdx<3;sIdx++)
+      state.springs.push({ x:640 + sIdx*((state.goalX-950)/3) + rng()*80, squash:0 });
+  }
+
+  /* giant bouncy yarn balls: land on one to boing sky-high */
+  state.bouncers = []; state.shots = []; state.boinged = false;
+  if(theme.bouncy){
+    var yarnCols = [["#ff8fb0","#e75480"],["#5ad0d8","#2196a8"],["#b478e8","#8450c9"],["#ffd94d","#e0a52e"]];
+    [0.23,0.46,0.68,0.86].forEach(function(f,bi){
+      state.bouncers.push({ x:Math.round(state.goalX*f), y:GROUND_Y-44, r:44,
+                            squash:0, cool:0, main:yarnCols[bi%4][0], dark:yarnCols[bi%4][1] });
+    });
+    /* two collectibles float high above bouncers — bounce to reach them */
+    [1,2].forEach(function(bi2,ii){
+      var it = state.items[2+ii];
+      if(it && state.bouncers[bi2]){
+        it.x = state.bouncers[bi2].x; it.baseY = GROUND_Y-282; it.y = it.baseY;
+      }
+    });
+  }
+
+  /* friendly boss waiting at the goal; the black cat patrols the path
+     in front of home, trying to beat the kitten there */
+  state.scratch = null;
+  if(theme.boss === "blackcat"){
+    state.boss = { type:"blackcat", x:state.goalX-200, dir:-1, face:-1,
+      min:state.goalX-380, max:state.goalX-64,
+      timer:2.0, toss:0, swipe:0, swipeDir:-1, swipeCd:1.4, dizzy:0,
+      pounces:0, befriended:false, speech:"Miaow! Race you home!",
+      speechT:4.5, meowT:3.2, phraseIdx:0 };
+  } else {
+    state.boss = theme.boss ? { type:theme.boss, x:state.goalX+105, timer:2.0, toss:0 } : null;
+  }
+
+  /* background decor (deterministic) */
+  state.decor = [];
+  for(var d=0; d<70; d++)
+    state.decor.push({ x:rng()*state.worldW, y:rng(), s:0.6+rng()*0.9, c:rng(), ph:rng()*6.28 });
+
+  player.x = 70; player.y = GROUND_Y - player.h; player.vx = 0; player.vy = 0;
+  player.face = 1; player.invuln = 0; player.squash = 0;
+  state.camX = 0; state.particles = []; state.hintCooldown = 0;
+
+  updateHUD();
+  if(theme.boss === "blackcat")
+    $("goalText").textContent = "Final level! The black cat is blocking the way home — collect 5 friendship hearts and pounce on her 3 times to fill the Friendship meter. Dodge her playful paw swipes, then run home together!";
+  else if(theme.boss === "boy")
+    $("goalText").textContent = "Boss level! Collect all " + state.total + " " + theme.itemName +
+      ", dodge the flying treats, then run up to the boy and say hi!";
+  else if(theme.boss === "girl")
+    $("goalText").textContent = "Boss level! Boing on the yarn balls, collect all " + state.total + " " +
+      theme.itemName + ", dodge her bouncing yarn, then come in for a cuddle!";
+  else if(theme.bouncy)
+    $("goalText").textContent = "Collect all " + state.total + " " + theme.itemName +
+      " — land on a giant yarn ball to BOING up to the high ones, and dodge the rolling yarn!";
+  else
+    $("goalText").textContent =
+      "Collect all " + state.total + " " + theme.itemName + ", then hop into the cozy basket at the end!";
+  toast("Level " + level + ": " + theme.name +
+        (theme.boss === "blackcat" ? " — final boss! Miaow!" :
+         theme.boss ? " — friendly boss!" : ""), 2800);
+  if(theme.boss === "blackcat") meow(660, 0.12, 0.35);
+  announce("Level " + level + ", " + theme.name + (theme.boss === "blackcat" ?
+    ". Collect 5 friendship hearts and pounce on the black cat 3 times to fill the friendship meter, then run home." :
+    ". Collect " + state.total + " " + theme.itemName + "."));
+}
+
+function pickTwists(){
+  var pool = TWISTS.filter(function(t){ return t.id !== state.theme.id; });
+  var rng = mulberry(Date.now() % 100000 + state.level*131);
+  for(var i=pool.length-1;i>0;i--){
+    var j = Math.floor(rng()*(i+1)); var tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp;
+  }
+  return pool.slice(0,3);
+}
+
+/* ============================== HUD ============================== */
+function updateHUD(){
+  $("levelPill").textContent = "Level " + state.level;
+  $("scoreVal").textContent = state.score;
+  $("collectLbl").textContent = state.theme.collectLabel;
+  $("collectVal").textContent = state.collected + " / " + state.total +
+    (state.theme.id==="black-cat" ? " ♥" : "");
+  $("timeVal").textContent = fmtTime(state.time);
+  var pct = Math.round((state.collected/state.total)*70 +
+            clamp(player.x/state.goalX,0,1)*30);
+  if(state.won) pct = 100;
+  $("progressFill").style.width = pct + "%";
+  $("progressBar").setAttribute("aria-valuenow", pct);
+}
+
+/* ============================== input ============================== */
+function pressJump(){ player.jumpBuffer = 0.14; }
+window.addEventListener("keydown", function(e){
+  if(!state.playing) return;
+  var k = e.key;
+  if(k==="ArrowLeft"||k==="a"||k==="A"){ keys.left=true; e.preventDefault(); }
+  else if(k==="ArrowRight"||k==="d"||k==="D"){ keys.right=true; e.preventDefault(); }
+  else if(k==="ArrowUp"||k==="w"||k==="W"||k===" "){ if(!e.repeat) pressJump(); e.preventDefault(); }
+  else if(k==="p"||k==="P"){ togglePause(); }
+  else if(k==="r"||k==="R"){ restartLevel(); }
+});
+window.addEventListener("keyup", function(e){
+  var k = e.key;
+  if(k==="ArrowLeft"||k==="a"||k==="A") keys.left=false;
+  if(k==="ArrowRight"||k==="d"||k==="D") keys.right=false;
+});
+function bindHold(id, prop, isJump){
+  var el = $(id);
+  function down(e){ e.preventDefault(); el.classList.add("pressed");
+    if(isJump) pressJump(); else touch[prop]=true; }
+  function up(e){ if(e) e.preventDefault(); el.classList.remove("pressed");
+    if(!isJump) touch[prop]=false; }
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointerleave", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+bindHold("btnLeft","left",false);
+bindHold("btnRight","right",false);
+bindHold("btnJump",null,true);
+
+/* swipe / tap on canvas: hold left or right half to run, tap upper half to jump */
+var canvasTouch = null;
+canvas.addEventListener("pointerdown", function(e){
+  var r = canvas.getBoundingClientRect();
+  var fx = (e.clientX-r.left)/r.width, fy = (e.clientY-r.top)/r.height;
+  if(fy < 0.45){ pressJump(); }
+  canvasTouch = fx < 0.5 ? "left" : "right";
+  touch[canvasTouch] = true;
+});
+function canvasUp(){ if(canvasTouch){ touch[canvasTouch]=false; canvasTouch=null; } }
+canvas.addEventListener("pointerup", canvasUp);
+canvas.addEventListener("pointercancel", canvasUp);
+canvas.addEventListener("pointerleave", canvasUp);
+
+/* ============================== controls bar ============================== */
+var ICONS = {
+  soundOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15zM14.5 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4L13.8 12l-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4L16.6 12z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>'
+};
+function refreshIcons(){
+  $("soundBtn").innerHTML = soundOn ? ICONS.soundOn : ICONS.soundOff;
+  $("soundBtn").setAttribute("aria-label", soundOn ? "Turn sound off" : "Turn sound on");
+  $("pauseBtn").innerHTML = state.paused ? ICONS.play : ICONS.pause;
+  $("pauseBtn").setAttribute("aria-label", state.paused ? "Resume game" : "Pause game");
+}
+$("soundBtn").addEventListener("click", function(){ soundOn=!soundOn; refreshIcons(); if(soundOn) sfx("click"); });
+function togglePause(){
+  if(state.won) return;
+  state.paused = !state.paused; refreshIcons();
+  if(state.paused) toast("Paused", 1200);
+}
+$("pauseBtn").addEventListener("click", togglePause);
+function restartLevel(){
+  state.score = state.scoreAtLevelStart;
+  $("winOverlay").classList.remove("on");
+  buildLevel(state.level, state.theme);
+  refreshIcons();
+}
+$("restartBtn").addEventListener("click", restartLevel);
+$("replayBtn").addEventListener("click", restartLevel);
+
+function startGame(level, theme){
+  sfx("click");
+  $("heroScreen").style.display = "none";
+  $("gameScreen").classList.add("on");
+  $("winOverlay").classList.remove("on");
+  state.playing = true;
+  state.score = 0;
+  resize();
+  buildLevel(level, theme);
+  refreshIcons();
+  window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
+}
+$("startBtn").addEventListener("click", function(){ startGame(1, BASE); });
+$("startBtn2").addEventListener("click", function(){ startGame(2, themeById("yarn")); });
+$("startBtn3").addEventListener("click", function(){ startGame(3, BOY_BOSS); });
+$("startBtn4").addEventListener("click", function(){ startGame(4, GIRL_BOSS); });
+$("startBtn5").addEventListener("click", function(){ startGame(5, BLACK_CAT); });
+function goHome(){
+  sfx("click");
+  state.playing = false; state.paused = false;
+  $("winOverlay").classList.remove("on");
+  $("gameScreen").classList.remove("on");
+  $("heroScreen").style.display = "";
+  window.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
+}
+$("homeBtn").addEventListener("click", goHome);
+$("endingHomeBtn").addEventListener("click", goHome);
+$("playAgainBtn").addEventListener("click", function(){
+  $("winOverlay").classList.remove("on");
+  startGame(1, BASE);
+});
+
+/* ============================== win + twists ============================== */
+function winLevel(){
+  state.won = true;
+  var bonus = Math.max(0, 300 - Math.floor(state.time)*2);
+  state.score += bonus;
+  sfx("win");
+  burst(player.x+player.w/2, player.y+20, 42, ["#ffc94d","#ff7aa2","#3ecf8e","#38b6e3"]);
+  updateHUD();
+  var isFinale = state.theme.id === "black-cat";
+  document.querySelector(".win-card .hero-mini").style.display = isFinale ? "none" : "";
+  $("endingScene").classList.toggle("on", isFinale);
+  $("endingBtns").classList.toggle("on", isFinale);
+  $("twistHeading").style.display = isFinale ? "none" : "";
+  $("twistCards").style.display = isFinale ? "none" : "";
+  $("replayBtn").style.display = isFinale ? "none" : "";
+  if(isFinale){
+    $("winTitle").textContent = "★ THE END ★";
+    $("winText").textContent = "The black cat is your friend now! The boy and the girl hug the kitten tight, and everyone goes home together. " +
+      "Finished in " + fmtTime(state.time) + " · Score " + state.score +
+      (bonus ? " (+" + bonus + " time bonus)" : "") + " · Best friends forever!";
+    meow(880, 0.11, 0.5); meow(660, 0.11, 1.05);
+    announce("The end! The boy and the girl hug the kitten, and everyone goes home together.");
+    setTimeout(function(){ $("winOverlay").classList.add("on"); }, reduced ? 60 : 650);
+    return;
+  }
+  if(state.theme.boss === "boy")
+    $("winTitle").textContent = "You met the boy!";
+  else if(state.theme.boss === "girl")
+    $("winTitle").textContent = "Cuddle time — you met the girl!";
+  else
+    $("winTitle").textContent = "Level " + state.level + " complete!";
+  $("winText").textContent = "All " + state.total + " " + state.theme.itemName + " collected in " +
+    fmtTime(state.time) + " · Score " + state.score + (bonus ? " (+" + bonus + " time bonus)" : "") +
+    (state.theme.boss ? " · Best friends forever!" : "");
+  var box = $("twistCards"); box.innerHTML = "";
+  function addCard(tw, tagText){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "twist";
+    b.setAttribute("aria-label", "Play level " + (state.level+1) + ": " + tw.name + ". " + tw.desc);
+    b.innerHTML = '<span class="glyph" aria-hidden="true"></span><span><b></b><span class="d"></span><span class="tag"></span></span>';
+    b.querySelector(".glyph").textContent = tw.glyph;
+    b.querySelector("b").textContent = tw.name;
+    b.querySelector(".d").textContent = tw.desc;
+    b.querySelector(".tag").textContent = tagText || tw.tag;
+    b.addEventListener("click", function(){
+      sfx("click");
+      $("winOverlay").classList.remove("on");
+      buildLevel(state.level+1, tw);
+      refreshIcons();
+    });
+    box.appendChild(b);
+  }
+  var nextId = (state.level <= 4) ? CAMPAIGN_NEXT[state.theme.id] : null;
+  if(nextId){
+    var nextTheme = themeById(nextId);
+    $("twistHeading").textContent = "Ready for Level " + (state.level+1) + "?";
+    box.className = "twists single";
+    addCard(nextTheme, "Level " + (state.level+1) +
+      (nextTheme.boss === "blackcat" ? " · Final boss — miaow!" :
+       nextTheme.boss ? " · Friendly boss" : " · " + nextTheme.tag));
+    announce("Level complete! Next is level " + (state.level+1) + ", " + nextTheme.name + ".");
+  } else {
+    $("twistHeading").textContent = "Pick a twist for Level " + (state.level+1);
+    box.className = "twists";
+    state.offeredTwists = pickTwists();
+    state.offeredTwists.forEach(function(tw){ addCard(tw); });
+    announce("Level complete! Pick a twist for level " + (state.level+1) + ".");
+  }
+  setTimeout(function(){ $("winOverlay").classList.add("on"); }, reduced ? 60 : 650);
+}
+
+function burst(x,y,n,colors){
+  if(reduced) n = Math.min(n,10);
+  for(var i=0;i<n;i++){
+    var a = Math.random()*6.283, sp = 90+Math.random()*260;
+    state.particles.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-140,
+      life:0.9+Math.random()*0.6, t:0, r:3+Math.random()*5,
+      color:colors[i%colors.length], star:Math.random()<0.4 });
+  }
+}
+
+/* Friendship meter full: the scratch fight turns into a friendship */
+function checkBefriended(){
+  var boss = state.boss;
+  if(!boss || boss.type !== "blackcat" || boss.befriended) return;
+  if(state.collected < state.total) return;
+  boss.befriended = true;
+  boss.speech = "Purr purr... friends!";
+  boss.speechT = 4;
+  sfx("purr"); meow(880, 0.12, 0.25);
+  burst(boss.x, GROUND_Y-110, 36, ["#ff5c8a","#ffc4da","#ffc94d","#ffffff"]);
+  toast("You befriended the black cat! Run home together!", 3000);
+  announce("Friendship meter full! The black cat is your friend. Run home together.");
+  updateHUD();
+}
+
+/* ============================== update ============================== */
+function inPuddle(){
+  if(!player.grounded) return false;
+  var cx = player.x + player.w/2;
+  return state.puddles.some(function(p){ return cx>p.x && cx<p.x+p.w; });
+}
+function update(dt){
+  if(!state.playing || state.paused) return;
+  var theme = state.theme;
+  if(!state.won) state.time += dt;
+  state.hintCooldown = Math.max(0, state.hintCooldown-dt);
+  player.invuln = Math.max(0, player.invuln-dt);
+  player.jumpBuffer = Math.max(0, player.jumpBuffer-dt);
+  player.coyote = player.grounded ? 0.12 : Math.max(0, player.coyote-dt);
+
+  var dir = (keys.right||touch.right ? 1:0) - (keys.left||touch.left ? 1:0);
+  var maxSpeed = inPuddle() ? 150 : 315;
+  var accel = player.grounded ? (theme.friction>0.9 ? 900 : 2400) : 1700;
+  if(dir !== 0 && !state.won){
+    player.vx += dir*accel*dt;
+    player.vx = clamp(player.vx, -maxSpeed, maxSpeed);
+    player.face = dir;
+  } else {
+    var f = player.grounded ? Math.pow(theme.friction, dt*60) : Math.pow(0.92, dt*60);
+    player.vx *= f;
+    if(Math.abs(player.vx) < 4) player.vx = 0;
+  }
+
+  if(player.jumpBuffer>0 && (player.grounded || player.coyote>0) && !state.won){
+    player.vy = -theme.jump; player.grounded = false;
+    player.jumpBuffer = 0; player.coyote = 0; player.squash = -0.18;
+    sfx("jump");
+  }
+
+  var prevBottom = player.y + player.h;
+  player.vy += theme.gravity*dt;
+  player.vy = Math.min(player.vy, 1050);
+  player.x += player.vx*dt;
+  player.y += player.vy*dt;
+  player.x = clamp(player.x, 8, state.worldW - player.w - 8);
+
+  var wasGrounded = player.grounded;
+  player.grounded = false;
+  /* platforms: land from above */
+  if(player.vy >= 0){
+    for(var i=0;i<state.platforms.length;i++){
+      var p = state.platforms[i];
+      var feet = player.y + player.h;
+      if(player.x+player.w-18 > p.x && player.x+18 < p.x+p.w &&
+         prevBottom <= p.y+10 && feet >= p.y){
+        player.y = p.y - player.h; player.vy = 0; player.grounded = true;
+      }
+    }
+  }
+  if(player.y + player.h >= GROUND_Y){
+    player.y = GROUND_Y - player.h; player.vy = 0; player.grounded = true;
+  }
+  if(player.grounded && !wasGrounded) player.squash = 0.20;
+  player.squash *= Math.pow(0.001, dt*3);
+  if(Math.abs(player.squash) < 0.005) player.squash = 0;
+  if(player.grounded && Math.abs(player.vx) > 20)
+    player.runPhase += dt * Math.abs(player.vx) * 0.045;
+
+  /* springs */
+  state.springs.forEach(function(s){
+    s.squash = Math.max(0, s.squash - dt*3);
+    var cx = player.x+player.w/2, feet2 = player.y+player.h;
+    if(Math.abs(cx-(s.x+30))<42 && feet2>GROUND_Y-34 && feet2<GROUND_Y+6 && player.vy>=-60){
+      player.vy = -1010; player.grounded=false; s.squash=1; sfx("spring");
+      burst(s.x+30, GROUND_Y-16, 10, ["#ffc94d","#ff7aa2"]);
+    }
+  });
+
+  /* giant bouncy yarn balls: springy platforms you can also boing off */
+  state.bouncers.forEach(function(b){
+    b.squash = Math.max(0, b.squash - dt*3.2);
+    b.cool = Math.max(0, b.cool - dt);
+    if(state.won || b.cool > 0) return;
+    var cx = player.x+player.w/2, cy = player.y+player.h/2, feet = player.y+player.h;
+    var dx = cx - b.x, dy = cy - b.y;
+    if(Math.abs(dx) < b.r+18 && feet > b.y-b.r-24 && feet < b.y+16 && player.vy >= -160){
+      player.vy = -1090; player.grounded = false; player.squash = -0.22;
+      b.squash = 1; b.cool = 0.4; sfx("spring");
+      burst(b.x, b.y-b.r+8, 12, [b.main,"#ffffff","#ffc94d"]);
+      if(!state.boinged){ state.boinged = true; toast("BOING! Bounce on yarn to reach the high ones!", 2000); }
+    } else if(dx*dx + dy*dy < Math.pow(b.r+30,2)){
+      player.vy = -650; player.vx = (dx>=0?1:-1)*350; player.grounded = false;
+      b.squash = 1; b.cool = 0.45; sfx("spring");
+      burst(b.x, b.y, 8, [b.main,"#ffffff"]);
+    }
+  });
+
+  /* final boss: the black cat patrols in front of home, swiping her
+     paw playfully; pounce on her head to fill the Friendship meter */
+  if(state.boss && state.boss.type === "blackcat" && !state.won){
+    var cat = state.boss;
+    var pcx0 = player.x+player.w/2, feet0 = player.y+player.h;
+    var catDist = pcx0 - cat.x;
+    cat.dizzy = Math.max(0, cat.dizzy-dt);
+    cat.swipe = Math.max(0, cat.swipe-dt);
+    cat.swipeCd = Math.max(0, cat.swipeCd-dt);
+    cat.speechT -= dt;
+    if(cat.befriended){
+      /* trot along beside the kitten, all the way home */
+      var followX = pcx0 - 105;
+      if(Math.abs(followX-cat.x) > 14){
+        cat.face = followX > cat.x ? 1 : -1;
+        cat.x += clamp(followX-cat.x, -265*dt, 265*dt);
+      }
+      if(cat.speechT <= 0){ cat.speech = "Let's go home!"; cat.speechT = 5; }
+    } else {
+      /* patrol the path home, a bit faster after each pounce */
+      if(cat.dizzy <= 0){
+        cat.x += cat.dir*(88 + cat.pounces*20)*dt;
+        if(cat.x < cat.min){ cat.x = cat.min; cat.dir = 1; }
+        if(cat.x > cat.max){ cat.x = cat.max; cat.dir = -1; }
+        cat.face = Math.abs(catDist) < 300 ? (catDist >= 0 ? 1 : -1) : cat.dir;
+      }
+      /* miaows + speech bubbles when the kitten is near */
+      cat.meowT -= dt;
+      if(Math.abs(catDist) < 780 && cat.meowT <= 0 && cat.dizzy <= 0){
+        cat.meowT = 4.2 + Math.random()*1.8;
+        var phrases = ["Miaow! Race you home!", "Scratch-scratch! Hee hee!",
+                       "Pounce me if you can!", "Mrrp! Too slow!"];
+        cat.phraseIdx = (cat.phraseIdx+1) % phrases.length;
+        cat.speech = phrases[cat.phraseIdx]; cat.speechT = 3.4;
+        sfx("meowSoft");
+      }
+      /* playful paw swipe when the kitten gets close on the ground */
+      if(cat.swipeCd <= 0 && cat.dizzy <= 0 && Math.abs(catDist) < 215 && feet0 > GROUND_Y-130){
+        cat.swipe = 0.45; cat.swipeCd = 1.7;
+        cat.swipeDir = catDist >= 0 ? 1 : -1; cat.face = cat.swipeDir;
+        cat.speech = "Scratch-scratch!"; cat.speechT = 1.6;
+        sfx("scratch"); sfx("meow");
+        burst(cat.x + cat.swipeDir*88, GROUND_Y-78, 8, ["#ffffff","#ffc4da","#ffc94d"]);
+      }
+      if(cat.swipe > 0.10 && cat.swipe < 0.38 && player.invuln <= 0 &&
+         Math.abs(catDist) < 128 && feet0 > GROUND_Y-118){
+        player.vx = (catDist >= 0 ? 1 : -1)*350; player.vy = -300;
+        player.invuln = 1.1; state.shake = reduced ? 0 : 6;
+        state.scratch = { x:pcx0, y:player.y+34, t:0.55, dir:cat.swipeDir };
+        sfx("bump"); sfx("meowHigh");
+        burst(pcx0, player.y+40, 12, ["#ffffff","#ff8fb0","#ffc94d"]);
+        toast("Playful scratch! Jump over her paw — or pounce on her head!", 1800);
+      }
+      /* gentle body block: she really is in the way */
+      if(Math.abs(catDist) < 74 && feet0 > GROUND_Y-96 && player.vy >= -40){
+        player.x = cat.x + (catDist >= 0 ? 74 : -74) - player.w/2;
+        player.vx = (catDist >= 0 ? 1 : -1)*160;
+      }
+    }
+    /* pounce! land on her head from above */
+    if(player.vy > 60 && Math.abs(catDist) < 66 &&
+       feet0 > GROUND_Y-158 && feet0 < GROUND_Y-88){
+      player.vy = -770; player.grounded = false; player.squash = -0.2;
+      cat.dizzy = 0.95; cat.swipe = 0; cat.swipeCd = Math.max(cat.swipeCd, 1.2);
+      burst(cat.x, GROUND_Y-140, 16, ["#ffc94d","#ff5c8a","#ffffff"]);
+      if(!cat.befriended && cat.pounces < 3){
+        cat.pounces++; state.collected++; state.score += 150;
+        cat.speech = ["Miaow! Hey, that tickles!", "Mrrp! OK, that was cute…",
+                      "Purr… you win, friend!"][cat.pounces-1];
+        cat.speechT = 3;
+        sfx("spring"); sfx("meowHigh");
+        updateHUD();
+        checkBefriended();
+        if(!cat.befriended)
+          toast("Pounce! Friendship " + state.collected + " / " + state.total + " ♥", 1700);
+      } else {
+        cat.speech = cat.befriended ? "Hee hee! Again!" : "More hearts, please!";
+        cat.speechT = 2.4;
+        sfx("spring"); sfx("meow");
+      }
+    }
+  }
+
+  /* friendly boss tosses treats (boy) or bouncing yarn (girl) to dodge */
+  if(state.boss && state.boss.type !== "blackcat" && !state.won){
+    var boss = state.boss;
+    boss.toss = Math.max(0, boss.toss - dt);
+    boss.timer -= dt;
+    var distToBoss = boss.x - (player.x+player.w/2);
+    if(boss.timer <= 0 && distToBoss < 980 && distToBoss > 200){
+      boss.timer = boss.type==="girl" ? 3.4 : 3.0;
+      boss.toss = 0.5;
+      state.shots.push({ x:boss.x-46, y:GROUND_Y-152,
+        vx:-(205 + state.level*14), vy:boss.type==="girl" ? -440 : -335,
+        r:17, type:boss.type, rot:0, bounces:0 });
+      beep(520, 760, 0.14, "sine", 0.06);
+    }
+  }
+  state.shots = state.shots.filter(function(sh){
+    var g = sh.type==="girl" ? 1150 : 920;
+    sh.vy += g*dt; sh.x += sh.vx*dt; sh.y += sh.vy*dt; sh.rot += sh.vx*dt/sh.r;
+    if(sh.y > GROUND_Y-sh.r){
+      sh.y = GROUND_Y-sh.r; sh.bounces++;
+      sh.vy = -Math.abs(sh.vy) * (sh.type==="girl" ? 0.74 : 0.42);
+      if(Math.abs(sh.vy) < 130) sh.vy = 0;
+      if(sh.vy === 0) sh.vx *= Math.pow(0.35, dt*60);
+    }
+    if(sh.x < state.camX-140 || Math.abs(sh.vx) < 14 && sh.vy === 0) return false;
+    var cx = player.x+player.w/2, cy = player.y+player.h/2, feet = player.y+player.h;
+    var dx = cx-sh.x, dy = cy-sh.y;
+    if(!state.won && dx*dx+dy*dy < Math.pow(sh.r+34,2)){
+      if(player.vy > 60 && feet < sh.y+14){
+        player.vy = -730; state.score += 50; sfx("spring");
+        burst(sh.x, sh.y, 12, ["#ffc94d","#ffffff",state.theme.accent]);
+        toast("You bounced it! +50", 1200); updateHUD();
+        return false;
+      }
+      if(player.invuln <= 0){
+        player.vx = (dx>=0?1:-1)*320; player.vy = -290; player.invuln = 1.1;
+        state.shake = reduced ? 0 : 6; sfx("bump");
+        toast(sh.type==="girl" ? "Yarn bonk! Jump over it or bounce on top!" :
+                                 "Snack bonk! Jump over it or bounce on top!", 1600);
+        return false;
+      }
+    }
+    return true;
+  });
+
+  /* rolling yarn hazards: gentle bump, no lives lost */
+  state.hazards.forEach(function(hz){
+    hz.x += hz.dir*hz.speed*dt; hz.rot += hz.dir*hz.speed*dt/hz.r;
+    if(hz.x < hz.min){ hz.x=hz.min; hz.dir=1; }
+    if(hz.x > hz.max){ hz.x=hz.max; hz.dir=-1; }
+    var cx = player.x+player.w/2, cy = player.y+player.h/2;
+    var dx = cx-hz.x, dy = cy-hz.y;
+    if(player.invuln<=0 && !state.won && dx*dx+dy*dy < Math.pow(hz.r+34,2)){
+      player.vx = (dx>=0?1:-1)*330; player.vy = -300; player.invuln = 1.1;
+      state.shake = reduced ? 0 : 7; sfx("bump");
+      toast("Boing! The yarn bumped you!", 1300);
+    }
+  });
+
+  /* collectibles */
+  var pcx = player.x+player.w/2, pcy = player.y+player.h/2;
+  state.items.forEach(function(it){
+    if(it.got) return;
+    var bobY = theme.flutter ? Math.sin(state.time*3.2+it.phase)*26
+                             : Math.sin(state.time*2.4+it.phase)*6;
+    it.drawY = it.baseY + bobY;
+    var dx = pcx-it.x, dy = pcy-it.drawY;
+    if(dx*dx+dy*dy < 62*62){
+      it.got = true; state.collected++;
+      state.score += theme.doublePoints ? 200 : 100;
+      sfx("collect");
+      burst(it.x, it.drawY, 16, [theme.accent,"#ffc94d","#ffffff"]);
+      if(state.collected >= state.total)
+        toast("All " + theme.itemName + " collected — to the basket!", 2400);
+      else if(theme.id === "black-cat")
+        toast("Friendship heart! " + state.collected + " / " + state.total + " ♥", 1400);
+      updateHUD();
+      checkBefriended();
+    }
+  });
+
+  /* goal */
+  if(!state.won && pcx > state.goalX+30 && pcx < state.goalX+210 && player.y+player.h > GROUND_Y-130){
+    if(state.collected >= state.total){ winLevel(); }
+    else if(state.hintCooldown<=0){
+      state.hintCooldown = 2.6;
+      var left = state.total - state.collected;
+      toast(theme.id === "black-cat" ?
+              "Fill the Friendship meter first — " + left + " to go! Hearts + pounces!" :
+            theme.boss ? "Collect " + left + " more " + theme.itemName + ", then come say hi!" :
+                         "Collect " + left + " more " + theme.itemName + " first!", 1800);
+    }
+  }
+
+  /* particles */
+  state.particles = state.particles.filter(function(pt){
+    pt.t += dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 520*dt;
+    return pt.t < pt.life;
+  });
+  state.shake = Math.max(0, state.shake - dt*26);
+  if(state.scratch){ state.scratch.t -= dt; if(state.scratch.t <= 0) state.scratch = null; }
+
+  /* camera */
+  var target = clamp(pcx - VIEW_W*0.42, 0, Math.max(0, state.worldW - VIEW_W));
+  state.camX += (target - state.camX) * Math.min(1, dt*5.5);
+
+  if(Math.floor(state.time*4) !== update._lastTick){ update._lastTick = Math.floor(state.time*4); updateHUD(); }
+}
+
+/* ============================== drawing ============================== */
+function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawStar(cx,cy,r,rot,color){
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot||0);
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var rad = i%2 ? r*0.48 : r, a = i*Math.PI/5 - Math.PI/2;
+    var px = Math.cos(a)*rad, py = Math.sin(a)*rad;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = "rgba(160,100,0,.45)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+function drawPaw(cx,cy,s,color){
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.ellipse(cx,cy+s*0.28,s*0.52,s*0.42,0,0,6.283); ctx.fill();
+  [[-0.62,-0.18],[-0.22,-0.48],[0.22,-0.48],[0.62,-0.18]].forEach(function(o){
+    ctx.beginPath(); ctx.ellipse(cx+o[0]*s, cy+o[1]*s, s*0.21, s*0.28, o[0]*0.5, 0, 6.283); ctx.fill();
+  });
+}
+function drawItem(it, theme){
+  var x = it.x, y = it.drawY !== undefined ? it.drawY : it.y, t = state.time + it.phase;
+  ctx.save();
+  /* soft glow ring so items read clearly */
+  ctx.beginPath(); ctx.arc(x,y,27+Math.sin(t*3)*2.5,0,6.283);
+  ctx.fillStyle = "rgba(255,255,255,.38)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2.5; ctx.stroke();
+  switch(theme.collect){
+    case "star": drawStar(x,y,20,Math.sin(t*2)*0.25,"#ffd94d"); break;
+    case "yarn":
+      ctx.beginPath(); ctx.arc(x,y,19,0,6.283); ctx.fillStyle="#ff8fb0"; ctx.fill();
+      ctx.strokeStyle="#e75480"; ctx.lineWidth=3;
+      [-0.6,0,0.6].forEach(function(o){
+        ctx.beginPath(); ctx.ellipse(x,y,19,Math.abs(o)*16+5,o,0,6.283); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(x+14,y+14);
+      ctx.quadraticCurveTo(x+30,y+22,x+24,y+32); ctx.stroke();
+      break;
+    case "bubble":
+      ctx.beginPath(); ctx.arc(x,y,19,0,6.283);
+      ctx.fillStyle="rgba(190,240,255,.55)"; ctx.fill();
+      ctx.strokeStyle="rgba(90,190,235,.9)"; ctx.lineWidth=3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x-7,y-8,5.5,0,6.283);
+      ctx.fillStyle="rgba(255,255,255,.95)"; ctx.fill();
+      break;
+    case "heart":
+      ctx.translate(x,y); ctx.scale(1+Math.sin(t*4)*0.08,1+Math.sin(t*4)*0.08);
+      ctx.beginPath();
+      ctx.moveTo(0,16); ctx.bezierCurveTo(-26,-2,-16,-22,0,-10);
+      ctx.bezierCurveTo(16,-22,26,-2,0,16);
+      ctx.fillStyle="#ff5c8a"; ctx.fill();
+      ctx.strokeStyle="rgba(160,30,70,.5)"; ctx.lineWidth=2.5; ctx.stroke();
+      break;
+    case "butterfly": {
+      var flap = 0.45 + Math.abs(Math.sin(t*10))*0.55;
+      ctx.fillStyle="#b478e8";
+      [-1,1].forEach(function(s){
+        ctx.beginPath(); ctx.ellipse(x+s*13*flap,y-6,13*flap,10,s*0.5,0,6.283); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x+s*11*flap,y+8,10*flap,8,s*-0.4,0,6.283);
+        ctx.fillStyle="#ff9ec4"; ctx.fill(); ctx.fillStyle="#b478e8";
+      });
+      ctx.beginPath(); ctx.ellipse(x,y,4,14,0,0,6.283); ctx.fillStyle="#4a3570"; ctx.fill();
+      break; }
+    case "snowflake":
+      ctx.strokeStyle="#5ab8e8"; ctx.lineWidth=4; ctx.lineCap="round";
+      for(var i=0;i<6;i++){
+        var a=i*Math.PI/3 + t*0.4;
+        ctx.beginPath(); ctx.moveTo(x,y);
+        ctx.lineTo(x+Math.cos(a)*19, y+Math.sin(a)*19); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x+Math.cos(a)*12, y+Math.sin(a)*12);
+        ctx.lineTo(x+Math.cos(a+0.7)*17, y+Math.sin(a+0.7)*17);
+        ctx.moveTo(x+Math.cos(a)*12, y+Math.sin(a)*12);
+        ctx.lineTo(x+Math.cos(a-0.7)*17, y+Math.sin(a-0.7)*17);
+        ctx.stroke();
+      }
+      break;
+    case "fish":
+      ctx.translate(x,y); ctx.scale(Math.cos(t*2)>=0?1:-1,1);
+      ctx.beginPath(); ctx.ellipse(0,0,21,12,0,0,6.283);
+      ctx.fillStyle="#ffb52e"; ctx.fill();
+      ctx.strokeStyle="rgba(160,100,0,.5)"; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-30,-11); ctx.lineTo(-30,11); ctx.closePath();
+      ctx.fillStyle="#ff9435"; ctx.fill();
+      ctx.beginPath(); ctx.arc(11,-3,3.2,0,6.283); ctx.fillStyle="#26324a"; ctx.fill();
+      ctx.strokeStyle="rgba(160,100,0,.55)"; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(2,0,8,-1.1,1.1); ctx.stroke();
+      break;
+    default: /* paw treat */
+      ctx.beginPath(); ctx.arc(x,y,20,0,6.283);
+      ctx.fillStyle="#f2b879"; ctx.fill();
+      ctx.strokeStyle="#c47f3d"; ctx.lineWidth=3; ctx.stroke();
+      drawPaw(x,y+2,15,"#b06a2e");
+  }
+  ctx.restore();
+}
+
+/* Friendly boss characters, drawn cute and cartoonish from the photo:
+   the boy in his teal outfit holding a treat tube, and the girl with long
+   brown hair in her cream sweater. They wave — they are friends, not villains. */
+function drawHeartAt(x,y,s,color){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.beginPath();
+  ctx.moveTo(0,14); ctx.bezierCurveTo(-23,-2,-14,-20,0,-9);
+  ctx.bezierCurveTo(14,-20,23,-2,0,14);
+  ctx.fillStyle=color; ctx.fill();
+  ctx.restore();
+}
+
+/* The black cat: cute and cartoonish, pink bow and bell, big green eyes.
+   She swipes her paw with cartoon scratch sparkles — nobody gets hurt. */
+function drawBlackCat(){
+  var cat = state.boss, x = cat.x, feet = GROUND_Y;
+  var moving = !cat.befriended && cat.dizzy<=0;
+  var bob = (reduced || !moving) ? 0 : Math.abs(Math.sin(state.time*7))*4;
+  var wag = reduced ? 0.3 : Math.sin(state.time*3.4)*0.35;
+  var fur = "#232334", furLight = "#3a3a52";
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x, feet+14, 58, 9, 0, 0, 6.283);
+  ctx.fillStyle="rgba(30,30,50,.3)"; ctx.fill();
+  ctx.translate(x, feet-bob);
+  ctx.scale(cat.face, 1);
+  if(cat.dizzy>0) ctx.rotate(Math.sin(state.time*16)*0.05);
+  /* tail, wagging */
+  ctx.strokeStyle=fur; ctx.lineWidth=15; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(-48,-44);
+  ctx.quadraticCurveTo(-86,-58+wag*22,-78,-104+wag*30); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-78,-104+wag*30,9,0,6.283); ctx.fillStyle=fur; ctx.fill();
+  /* body */
+  ctx.beginPath(); ctx.ellipse(-4,-50,58,42,0,0,6.283); ctx.fillStyle=fur; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(2,-38,36,26,0,0,6.283); ctx.fillStyle=furLight; ctx.fill();
+  /* paws on the ground */
+  ctx.fillStyle=fur;
+  [[-38,-9],[6,-9],[40,-9]].forEach(function(p){
+    ctx.beginPath(); ctx.ellipse(p[0],p[1],16,9,0,0,6.283); ctx.fill();
+  });
+  ctx.strokeStyle="rgba(255,255,255,.65)"; ctx.lineWidth=2.4; ctx.lineCap="round";
+  [34,42,50].forEach(function(tx){
+    ctx.beginPath(); ctx.moveTo(tx,-14); ctx.lineTo(tx,-6); ctx.stroke();
+  });
+  /* swiping paw + cartoon scratch arcs */
+  if(cat.swipe > 0){
+    var prog = 1 - cat.swipe/0.45;
+    var pawX = 58 + Math.sin(prog*Math.PI)*34;
+    var pawY = -96 + prog*44;
+    ctx.strokeStyle=fur; ctx.lineWidth=17;
+    ctx.beginPath(); ctx.moveTo(34,-66); ctx.lineTo(pawX,pawY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(pawX,pawY,15,0,6.283); ctx.fillStyle=fur; ctx.fill();
+    ctx.fillStyle="#ff9ec4";
+    ctx.beginPath(); ctx.ellipse(pawX+4,pawY+3,7,5.5,0,0,6.283); ctx.fill();
+    [[-6,-7],[4,-9],[12,-4]].forEach(function(o){
+      ctx.beginPath(); ctx.arc(pawX+o[0],pawY+o[1],3.4,0,6.283); ctx.fill();
+    });
+    ctx.save();
+    ctx.globalAlpha = Math.sin(prog*Math.PI)*0.95;
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=5;
+    for(var si=0;si<3;si++){
+      ctx.beginPath();
+      ctx.arc(pawX+16, pawY-16+si*17, 30-si*4, -0.85, 0.65);
+      ctx.stroke();
+    }
+    ctx.strokeStyle="#ff8fb0"; ctx.lineWidth=3;
+    for(var sj=0;sj<3;sj++){
+      ctx.beginPath();
+      ctx.arc(pawX+20, pawY-16+sj*17, 34-sj*4, -0.8, 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+    drawStar(pawX+44, pawY-30, 10, state.time*5, "#ffc94d");
+    drawStar(pawX+50, pawY+22, 8, -state.time*5, "#ffc4da");
+  }
+  /* head */
+  var hx = 36, hy = -106;
+  ctx.fillStyle=fur;
+  ctx.beginPath(); ctx.moveTo(hx-34,hy-24); ctx.lineTo(hx-40,hy-62); ctx.lineTo(hx-8,hy-40); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx+34,hy-24); ctx.lineTo(hx+40,hy-62); ctx.lineTo(hx+8,hy-40); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#ff9ec4";
+  ctx.beginPath(); ctx.moveTo(hx-31,hy-31); ctx.lineTo(hx-34,hy-52); ctx.lineTo(hx-16,hy-38); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx+31,hy-31); ctx.lineTo(hx+34,hy-52); ctx.lineTo(hx+16,hy-38); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx,hy,43,0,6.283); ctx.fillStyle=fur; ctx.fill();
+  /* pink bow on one ear */
+  ctx.fillStyle="#ff5c8a";
+  ctx.beginPath(); ctx.ellipse(hx+30,hy-46,12,8,-0.6,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(hx+44,hy-36,12,8,0.7,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(hx+37,hy-41,6,0,6.283); ctx.fillStyle="#e75480"; ctx.fill();
+  /* eyes */
+  if(cat.dizzy > 0){
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=4; ctx.lineCap="round";
+    [-16,16].forEach(function(ex){
+      ctx.beginPath();
+      ctx.moveTo(hx+ex-7,hy-13); ctx.lineTo(hx+ex+7,hy+1);
+      ctx.moveTo(hx+ex+7,hy-13); ctx.lineTo(hx+ex-7,hy+1);
+      ctx.stroke();
+    });
+    for(var di=0;di<3;di++){
+      var da = state.time*4 + di*2.09;
+      drawStar(hx+Math.cos(da)*44, hy-48+Math.sin(da)*10, 9, da, "#ffc94d");
+    }
+  } else if(cat.befriended){
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=4.5; ctx.lineCap="round";
+    [-16,16].forEach(function(ex){
+      ctx.beginPath(); ctx.arc(hx+ex,hy-2,8,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+    });
+  } else {
+    [-16,16].forEach(function(ex){
+      ctx.beginPath(); ctx.ellipse(hx+ex,hy-6,9.5,12,0,0,6.283);
+      ctx.fillStyle="#7ee787"; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(hx+ex+3,hy-6,3.4,8,0,0,6.283);
+      ctx.fillStyle="#14141f"; ctx.fill();
+      ctx.beginPath(); ctx.arc(hx+ex-2,hy-11,2.6,0,6.283);
+      ctx.fillStyle="#ffffff"; ctx.fill();
+    });
+    /* cheeky raised brow */
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=3.4; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(hx+6,hy-26); ctx.lineTo(hx+26,hy-30); ctx.stroke();
+  }
+  /* nose, mouth, whiskers, blush */
+  ctx.beginPath(); ctx.moveTo(hx-5,hy+8); ctx.lineTo(hx+5,hy+8); ctx.lineTo(hx,hy+14);
+  ctx.closePath(); ctx.fillStyle="#ff8fb0"; ctx.fill();
+  ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.lineCap="round";
+  ctx.beginPath(); ctx.arc(hx-6,hy+13,6.5,0.15,Math.PI*0.85); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx+6,hy+13,6.5,Math.PI*0.15,Math.PI-0.15); ctx.stroke();
+  ctx.lineWidth=2.4;
+  [[-1,-2],[-1,5],[1,-2],[1,5]].forEach(function(w){
+    ctx.beginPath();
+    ctx.moveTo(hx+w[0]*26, hy+8+w[1]);
+    ctx.lineTo(hx+w[0]*52, hy+4+w[1]*1.7);
+    ctx.stroke();
+  });
+  ctx.fillStyle="rgba(255,138,170,.5)";
+  ctx.beginPath(); ctx.arc(hx-28,hy+12,7,0,6.283); ctx.arc(hx+28,hy+12,7,0,6.283); ctx.fill();
+  /* collar + bell */
+  ctx.strokeStyle="#ff5c8a"; ctx.lineWidth=8;
+  ctx.beginPath(); ctx.arc(hx-4,hy+26,30,0.35,Math.PI-0.7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hx+2,hy+52,8,0,6.283); ctx.fillStyle="#ffc94d"; ctx.fill();
+  ctx.strokeStyle="#e0a52e"; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.moveTo(hx-4,hy+55); ctx.lineTo(hx+8,hy+55); ctx.stroke();
+  ctx.restore();
+
+  /* floating hearts once befriended */
+  if(cat.befriended){
+    drawHeartAt(x-34, feet-176+Math.sin(state.time*3)*6, 0.8, "#ff5c8a");
+    drawHeartAt(x+40, feet-196+Math.cos(state.time*2.6)*6, 0.6, "#ff8fb0");
+  }
+
+  /* speech bubble: miaows and taunts, then purrs (only once she's in view) */
+  if(x < state.camX-90 || x > state.camX+VIEW_W+90) return;
+  var msg = state.won ? "Purr! Home!" : cat.speech;
+  ctx.font="800 19px 'Baloo 2',sans-serif";
+  var bw = Math.ceil(ctx.measureText(msg).width) + 34, bh = 42;
+  var bx = clamp(x-bw/2, state.camX+8, state.camX+VIEW_W-bw-8);
+  var by = feet-248+(reduced?0:Math.sin(state.time*2.6)*4);
+  ctx.fillStyle="rgba(255,255,255,.97)"; rr(bx,by,bw,bh,16); ctx.fill();
+  ctx.strokeStyle="#232334"; ctx.lineWidth=3.5; rr(bx,by,bw,bh,16); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x-10,by+bh-4); ctx.lineTo(x+4,by+bh+16); ctx.lineTo(x+16,by+bh-4);
+  ctx.closePath(); ctx.fillStyle="rgba(255,255,255,.97)"; ctx.fill();
+  ctx.fillStyle="#26324a"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(msg, bx+bw/2, by+bh/2+1);
+}
+
+function drawBoss(){
+  var boss = state.boss; if(!boss) return;
+  if(boss.type === "blackcat"){ drawBlackCat(); return; }
+  var x = boss.x, feet = GROUND_Y;
+  var bob = reduced ? 0 : Math.abs(Math.sin(state.time*2.6))*5;
+  var wave = reduced ? -0.5 : Math.sin(state.time*5.2)*0.45;
+  var skin = "#f4c69a", hair = "#6b4226";
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x, feet+14, 52, 9, 0, 0, 6.283);
+  ctx.fillStyle="rgba(30,50,40,.28)"; ctx.fill();
+  ctx.translate(x, feet-bob);
+  function limb(x1,y1,x2,y2,color,w){
+    ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  function face(cy){
+    ctx.fillStyle="#26324a";
+    ctx.beginPath(); ctx.arc(-12,cy,3.6,0,6.283); ctx.arc(12,cy,3.6,0,6.283); ctx.fill();
+    ctx.strokeStyle="#26324a"; ctx.lineWidth=3; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(0,cy+5,11,0.3,Math.PI-0.3); ctx.stroke();
+    ctx.fillStyle="rgba(255,138,170,.55)";
+    ctx.beginPath(); ctx.arc(-21,cy+8,6.5,0,6.283); ctx.arc(21,cy+8,6.5,0,6.283); ctx.fill();
+  }
+  if(boss.type === "boy"){
+    /* legs + shoes */
+    limb(-17,-52,-19,-8,skin,17); limb(17,-52,19,-8,skin,17);
+    ctx.fillStyle="#ffffff"; rr(-34,-14,32,14,7); ctx.fill(); rr(4,-14,32,14,7); ctx.fill();
+    ctx.fillStyle="#e75480"; rr(-34,-6,32,6,3); ctx.fill(); rr(4,-6,32,6,3); ctx.fill();
+    /* teal shorts + t-shirt */
+    ctx.fillStyle="#4a9db8"; rr(-36,-84,72,40,12); ctx.fill();
+    ctx.fillStyle="#63b8cf"; rr(-40,-152,80,78,20); ctx.fill();
+    drawPaw(0,-112,17,"rgba(255,255,255,.85)");
+    /* tossing arm (toward kitten) holding a treat tube */
+    var tossLift = boss.toss>0 ? -34 : 0;
+    limb(-34,-140,-66,-104+tossLift,"#63b8cf",19);
+    limb(-58,-112+tossLift,-76,-96+tossLift,skin,14);
+    ctx.save(); ctx.translate(-88,-92+tossLift); ctx.rotate(0.5);
+    ctx.fillStyle="#fff6e3"; rr(-9,-26,18,52,7); ctx.fill();
+    ctx.strokeStyle="#e75480"; ctx.lineWidth=3; rr(-9,-26,18,52,7); ctx.stroke();
+    ctx.fillStyle="#e75480"; ctx.fillRect(-9,-6,18,13);
+    drawPaw(0,14,7,"#b06a2e");
+    ctx.restore();
+    /* waving arm */
+    var wx = 34+Math.cos(-1.15+wave)*44, wy = -140+Math.sin(-1.15+wave)*44;
+    limb(34,-140,wx,wy,"#63b8cf",19);
+    ctx.beginPath(); ctx.arc(wx,wy,10,0,6.283); ctx.fillStyle=skin; ctx.fill();
+    /* head + short brown hair */
+    ctx.beginPath(); ctx.arc(0,-184,35,0,6.283); ctx.fillStyle=skin; ctx.fill();
+    ctx.fillStyle=hair;
+    ctx.beginPath(); ctx.arc(0,-192,36,Math.PI*0.98,Math.PI*2.02); ctx.closePath(); ctx.fill();
+    [-24,-8,9,24].forEach(function(hx){
+      ctx.beginPath(); ctx.arc(hx,-206+Math.abs(hx)*0.28,13,0,6.283); ctx.fill();
+    });
+    face(-180);
+  } else {
+    /* long brown hair behind everything */
+    ctx.fillStyle=hair; rr(-47,-222,94,158,44); ctx.fill();
+    /* legs + shoes */
+    limb(-16,-46,-18,-8,skin,16); limb(16,-46,18,-8,skin,16);
+    ctx.fillStyle="#8450c9"; rr(-33,-14,31,14,7); ctx.fill(); rr(3,-14,31,14,7); ctx.fill();
+    /* plaid skirt */
+    ctx.fillStyle="#b83a4e";
+    ctx.beginPath(); ctx.moveTo(-34,-96); ctx.lineTo(34,-96); ctx.lineTo(46,-44); ctx.lineTo(-46,-44);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=3;
+    [-24,0,24].forEach(function(sx){
+      ctx.beginPath(); ctx.moveTo(sx*0.8,-96); ctx.lineTo(sx*1.25,-44); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(-40,-68); ctx.lineTo(40,-68); ctx.stroke();
+    /* cream sweater with blue swirl, like her photo */
+    ctx.fillStyle="#fff6e3"; rr(-41,-156,82,70,20); ctx.fill();
+    ctx.strokeStyle="#2e6fd8"; ctx.lineWidth=5; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(-6,-118,15,0.4,5.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-6,-118,7,5.2,1.2,true); ctx.stroke();
+    ctx.strokeStyle="#38b6a8";
+    ctx.beginPath(); ctx.arc(20,-104,8,0.4,5.2); ctx.stroke();
+    /* arm holding a pink yarn ball */
+    var tossLift2 = boss.toss>0 ? -34 : 0;
+    limb(-35,-144,-64,-108+tossLift2,"#fff6e3",20);
+    ctx.beginPath(); ctx.arc(-76,-100+tossLift2,19,0,6.283); ctx.fillStyle="#ff8fb0"; ctx.fill();
+    ctx.strokeStyle="#e75480"; ctx.lineWidth=3.5;
+    [-0.6,0,0.6].forEach(function(o){
+      ctx.beginPath(); ctx.ellipse(-76,-100+tossLift2,18,Math.abs(o)*15+5,o,0,6.283); ctx.stroke();
+    });
+    /* waving arm */
+    var wx2 = 35+Math.cos(-1.15+wave)*44, wy2 = -144+Math.sin(-1.15+wave)*44;
+    limb(35,-144,wx2,wy2,"#fff6e3",20);
+    ctx.beginPath(); ctx.arc(wx2,wy2,10,0,6.283); ctx.fillStyle=skin; ctx.fill();
+    /* head + hair fringe and side strands */
+    ctx.beginPath(); ctx.arc(0,-188,34,0,6.283); ctx.fillStyle=skin; ctx.fill();
+    ctx.fillStyle=hair;
+    ctx.beginPath(); ctx.arc(0,-196,35,Math.PI*0.95,Math.PI*2.05); ctx.closePath(); ctx.fill();
+    rr(-40,-204,17,86,8); ctx.fill(); rr(23,-204,17,86,8); ctx.fill();
+    ctx.beginPath(); ctx.arc(0,-216,20,0,6.283); ctx.fill();
+    face(-184);
+    /* eyelashes */
+    ctx.strokeStyle="#26324a"; ctx.lineWidth=2.6; ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(-16,-188); ctx.lineTo(-20,-192); ctx.moveTo(16,-188); ctx.lineTo(20,-192);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* speech bubble */
+  var remaining = state.total - state.collected;
+  var msg = state.won ? "Best friends!" :
+    remaining>0 ? (boss.type==="boy" ? "Treat time!" : "Yarn play!") :
+                  (boss.type==="boy" ? "Come say hi!" : "Cuddle time!");
+  var bw = 138, bh = 42, bx = x-bw-58, by = feet-262+(reduced?0:Math.sin(state.time*2.6)*4);
+  ctx.fillStyle="rgba(255,255,255,.96)"; rr(bx,by,bw,bh,16); ctx.fill();
+  ctx.strokeStyle=state.theme.accent; ctx.lineWidth=3.5; rr(bx,by,bw,bh,16); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(bx+bw-16,by+bh-6); ctx.lineTo(bx+bw+16,by+bh+12); ctx.lineTo(bx+bw-38,by+bh-2);
+  ctx.closePath(); ctx.fillStyle="rgba(255,255,255,.96)"; ctx.fill();
+  ctx.fillStyle="#26324a"; ctx.font="800 19px 'Baloo 2',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(msg, bx+bw/2, by+bh/2+1);
+}
+
+function draw(){
+  var theme = state.theme, cam = state.camX;
+  var shakeX = state.shake ? (Math.random()-0.5)*state.shake : 0;
+  var shakeY = state.shake ? (Math.random()-0.5)*state.shake : 0;
+
+  /* sky */
+  var sky = ctx.createLinearGradient(0,0,0,VIEW_H);
+  sky.addColorStop(0, theme.sky[0]); sky.addColorStop(1, theme.sky[1]);
+  ctx.fillStyle = sky; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+
+  /* sun / moon */
+  var night = theme.id==="moonlight";
+  ctx.save(); ctx.translate(VIEW_W-110, 88);
+  if(night){
+    ctx.beginPath(); ctx.arc(0,0,34,0,6.283); ctx.fillStyle="#fff3c4"; ctx.fill();
+    ctx.beginPath(); ctx.arc(15,-9,29,0,6.283); ctx.fillStyle=theme.sky[0]; ctx.fill();
+  } else {
+    ctx.rotate(reduced?0:state.time*0.05);
+    ctx.fillStyle="rgba(255,201,77,.55)";
+    for(var rI=0;rI<12;rI++){ ctx.rotate(Math.PI/6); rr(38,-5,22,10,5); ctx.fill(); }
+    ctx.rotate(reduced?0:-state.time*0.05);
+    ctx.beginPath(); ctx.arc(0,0,36,0,6.283); ctx.fillStyle="#ffc94d"; ctx.fill();
+    ctx.beginPath(); ctx.arc(-11,-5,4,0,6.283); ctx.arc(11,-5,4,0,6.283);
+    ctx.fillStyle="#8a5a00"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0,4,13,0.25,Math.PI-0.25);
+    ctx.strokeStyle="#8a5a00"; ctx.lineWidth=3.5; ctx.lineCap="round"; ctx.stroke();
+  }
+  ctx.restore();
+
+  /* rainbow arc */
+  if(theme.decor==="rainbow"){
+    var cols=["#ff6b6b","#ffa94d","#ffd94d","#69db7c","#4dabf7","#b478e8"];
+    ctx.save(); ctx.globalAlpha=0.65; ctx.lineWidth=15;
+    cols.forEach(function(c,i){
+      ctx.beginPath(); ctx.strokeStyle=c;
+      ctx.arc(VIEW_W*0.5 - cam*0.08, GROUND_Y+30, 330-i*16, Math.PI, 6.283); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /* clouds + stars (parallax decor) */
+  state.decor.forEach(function(d){
+    var dx = ((d.x - cam*0.35) % (state.worldW)) ;
+    if(dx < -140) dx += state.worldW;
+    if(dx > VIEW_W+140) return;
+    if(night || theme.id==="clouds"){
+      if(d.c < 0.55 && night){
+        drawStar(dx, 30+d.y*210, 4.5*d.s, d.ph, "rgba(255,243,196,"+(0.5+0.5*Math.abs(Math.sin(state.time*2+d.ph)))+")");
+        return;
+      }
+    }
+    if(theme.decor==="snow" || theme.decor==="bubbles"){
+      var fall = (d.y*VIEW_H + state.time*(theme.decor==="snow"?36: -26)*d.s) % (VIEW_H+30);
+      if(fall<0) fall += VIEW_H+30;
+      ctx.beginPath(); ctx.arc(dx, fall, (theme.decor==="snow"?3.4:6)*d.s, 0, 6.283);
+      ctx.fillStyle = theme.decor==="snow" ? "rgba(255,255,255,.92)" : "rgba(255,255,255,.5)";
+      ctx.fill();
+      if(theme.decor==="bubbles"){ ctx.strokeStyle="rgba(120,205,245,.8)"; ctx.lineWidth=1.6; ctx.stroke(); }
+      return;
+    }
+    if(d.c > 0.45) return;
+    var cy = 46 + d.y*130, cs = d.s;
+    ctx.fillStyle = night ? "rgba(90,105,160,.55)" : "rgba(255,255,255,.92)";
+    ctx.beginPath();
+    ctx.ellipse(dx,cy,42*cs,20*cs,0,0,6.283);
+    ctx.ellipse(dx-30*cs,cy+7*cs,28*cs,15*cs,0,0,6.283);
+    ctx.ellipse(dx+32*cs,cy+7*cs,30*cs,16*cs,0,0,6.283);
+    ctx.fill();
+  });
+
+  /* hills (parallax) */
+  function hills(color, base, amp, par, seedOff){
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0,VIEW_H);
+    for(var hx=0; hx<=VIEW_W; hx+=24){
+      var wy = base - Math.abs(Math.sin((hx+cam*par+seedOff)*0.0045))*amp
+                    - Math.sin((hx+cam*par)*0.011+seedOff)*16;
+      ctx.lineTo(hx, wy);
+    }
+    ctx.lineTo(VIEW_W,VIEW_H); ctx.closePath(); ctx.fill();
+  }
+  hills(theme.hill, GROUND_Y+6, 130, 0.45, 300);
+  hills(theme.hill2, GROUND_Y+10, 78, 0.7, 900);
+
+  ctx.save();
+  ctx.translate(-cam+shakeX, shakeY);
+
+  /* ground */
+  ctx.fillStyle = theme.ground;
+  ctx.fillRect(cam-20, GROUND_Y, VIEW_W+40, VIEW_H-GROUND_Y+20);
+  ctx.fillStyle = theme.groundTop;
+  ctx.fillRect(cam-20, GROUND_Y, VIEW_W+40, 20);
+  /* ground speckles / flowers / fireflies */
+  state.decor.forEach(function(d){
+    if(d.x < cam-40 || d.x > cam+VIEW_W+40) return;
+    if(theme.decor==="fireflies"){
+      var fx=d.x, fy=GROUND_Y-40-d.y*190+Math.sin(state.time*1.6+d.ph)*12;
+      ctx.beginPath(); ctx.arc(fx,fy,3.6,0,6.283);
+      ctx.fillStyle="rgba(255,240,150,"+(0.45+0.55*Math.abs(Math.sin(state.time*2.4+d.ph)))+")";
+      ctx.fill();
+    } else if(d.c>0.55){
+      var gx=d.x, gy=GROUND_Y+34+d.y*30;
+      ctx.fillStyle="rgba(0,0,0,.13)";
+      ctx.beginPath(); ctx.ellipse(gx,gy,9*d.s,3.4*d.s,0,0,6.283); ctx.fill();
+    } else {
+      var fx2=d.x, fy2=GROUND_Y+8;
+      ctx.strokeStyle=theme.hill2; ctx.lineWidth=2.6;
+      ctx.beginPath(); ctx.moveTo(fx2,fy2+8); ctx.lineTo(fx2,fy2-4); ctx.stroke();
+      var petal=["#ff8fb0","#ffd94d","#ffffff","#b478e8"][Math.floor(d.c*8)%4];
+      ctx.fillStyle=petal;
+      for(var pi=0;pi<5;pi++){
+        var pa=pi/5*6.283+d.ph;
+        ctx.beginPath(); ctx.arc(fx2+Math.cos(pa)*5.5, fy2-8+Math.sin(pa)*5.5, 4.2,0,6.283); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(fx2,fy2-8,3.6,0,6.283); ctx.fillStyle="#ffb52e"; ctx.fill();
+    }
+  });
+
+  /* puddles */
+  state.puddles.forEach(function(p){
+    ctx.beginPath(); ctx.ellipse(p.x+p.w/2, GROUND_Y+12, p.w/2, 11, 0, 0, 6.283);
+    ctx.fillStyle="rgba(90,190,235,.75)"; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(p.x+p.w/2-18, GROUND_Y+9, 20, 4, 0, 0, 6.283);
+    ctx.fillStyle="rgba(255,255,255,.65)"; ctx.fill();
+  });
+
+  /* springs */
+  state.springs.forEach(function(s){
+    var sq = s.squash*10;
+    ctx.fillStyle="#e75480"; rr(s.x, GROUND_Y-16+sq, 60, 16-sq, 7); ctx.fill();
+    ctx.fillStyle="#ffd94d"; rr(s.x+6, GROUND_Y-23+sq, 48, 10, 5); ctx.fill();
+    drawStar(s.x+30, GROUND_Y-34+sq+Math.sin(state.time*4)*3, 8, 0, "#ffc94d");
+  });
+
+  /* platforms */
+  state.platforms.forEach(function(p){
+    if(p.x+p.w < cam-30 || p.x > cam+VIEW_W+30) return;
+    if(theme.id==="clouds"){
+      ctx.fillStyle="rgba(255,255,255,.96)";
+      ctx.beginPath();
+      ctx.ellipse(p.x+p.w/2,p.y+13,p.w/2,17,0,0,6.283);
+      ctx.ellipse(p.x+30,p.y+8,30,15,0,0,6.283);
+      ctx.ellipse(p.x+p.w-30,p.y+8,32,16,0,0,6.283);
+      ctx.fill();
+    } else if(theme.id==="rainbow"){
+      var cols=["#ff6b6b","#ffa94d","#ffd94d","#69db7c","#4dabf7"];
+      var seg=p.w/cols.length;
+      cols.forEach(function(c,i){ ctx.fillStyle=c; rr(p.x+i*seg, p.y, seg+3, p.h, 9); ctx.fill(); });
+    } else {
+      ctx.fillStyle=theme.platform; rr(p.x,p.y,p.w,p.h,10); ctx.fill();
+      ctx.fillStyle=theme.platformTop; rr(p.x-3,p.y-4,p.w+6,13,7); ctx.fill();
+    }
+  });
+
+  /* giant bouncy yarn balls */
+  state.bouncers.forEach(function(b){
+    if(b.x+b.r < cam-30 || b.x-b.r > cam+VIEW_W+30) return;
+    ctx.beginPath(); ctx.ellipse(b.x, GROUND_Y+14, b.r*0.92, 9, 0, 0, 6.283);
+    ctx.fillStyle="rgba(30,50,40,.25)"; ctx.fill();
+    ctx.save(); ctx.translate(b.x, GROUND_Y);
+    ctx.scale(1+b.squash*0.22, 1-b.squash*0.26);
+    ctx.translate(0, -b.r);
+    ctx.beginPath(); ctx.arc(0,0,b.r,0,6.283); ctx.fillStyle=b.main; ctx.fill();
+    ctx.strokeStyle=b.dark; ctx.lineWidth=4.5;
+    [-0.75,-0.35,0,0.35,0.75].forEach(function(o){
+      ctx.beginPath(); ctx.ellipse(0,0,b.r-2,Math.abs(o)*b.r+6,o,0,6.283); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(-b.r*0.36,-b.r*0.4,b.r*0.2,0,6.283);
+    ctx.fillStyle="rgba(255,255,255,.5)"; ctx.fill();
+    ctx.restore();
+    /* loose strand + bounce hint sparkles */
+    ctx.strokeStyle=b.dark; ctx.lineWidth=4; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(b.x+b.r*0.7, GROUND_Y-8);
+    ctx.quadraticCurveTo(b.x+b.r+22, GROUND_Y+2, b.x+b.r+34, GROUND_Y-10); ctx.stroke();
+    if(!state.boinged)
+      drawStar(b.x, b.y-b.r-20+Math.sin(state.time*3.4)*5, 11, state.time*1.4, "#ffc94d");
+  });
+
+  /* paw-print trail toward goal */
+  for(var tp=180; tp<state.goalX; tp+=150){
+    if(tp<cam-40||tp>cam+VIEW_W+40) continue;
+    ctx.save(); ctx.globalAlpha=0.30;
+    drawPaw(tp, GROUND_Y+46, 13, "#ffffff");
+    ctx.restore();
+  }
+
+  /* goal: cozy basket + arch + flag */
+  var gx = state.goalX;
+  ctx.strokeStyle="#b07a45"; ctx.lineWidth=11; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(gx+18,GROUND_Y); ctx.lineTo(gx+18,GROUND_Y-168);
+  ctx.quadraticCurveTo(gx+105,GROUND_Y-215,gx+192,GROUND_Y-168);
+  ctx.lineTo(gx+192,GROUND_Y); ctx.stroke();
+  /* bunting */
+  var buntCols=["#ff7aa2","#ffc94d","#3ecf8e","#38b6e3","#b478e8"];
+  for(var bi=0;bi<7;bi++){
+    var bt=bi/6, bx=gx+24+bt*162, by=GROUND_Y-172-Math.sin(bt*Math.PI)*34;
+    ctx.fillStyle=buntCols[bi%buntCols.length];
+    ctx.beginPath(); ctx.moveTo(bx-11,by); ctx.lineTo(bx+11,by); ctx.lineTo(bx,by+20); ctx.closePath(); ctx.fill();
+  }
+  /* cushion + basket */
+  ctx.beginPath(); ctx.ellipse(gx+105,GROUND_Y-14,74,20,0,0,6.283);
+  ctx.fillStyle="#ff9ec4"; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(gx+105,GROUND_Y-20,62,16,0,0,6.283);
+  ctx.fillStyle="#ffc4da"; ctx.fill();
+  ctx.fillStyle="#c98a4b";
+  ctx.beginPath();
+  ctx.moveTo(gx+38,GROUND_Y-26); ctx.lineTo(gx+172,GROUND_Y-26);
+  ctx.lineTo(gx+156,GROUND_Y+4); ctx.lineTo(gx+54,GROUND_Y+4); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(120,72,30,.55)"; ctx.lineWidth=3.5;
+  [-16,-6,4].forEach(function(o){
+    ctx.beginPath(); ctx.moveTo(gx+40,GROUND_Y+o); ctx.lineTo(gx+170,GROUND_Y+o); ctx.stroke();
+  });
+  drawPaw(gx+105, GROUND_Y-11, 13, "rgba(255,255,255,.85)");
+  /* sign */
+  ctx.fillStyle="#8a5a30"; rr(gx+62,GROUND_Y-262,86,34,9); ctx.fill();
+  ctx.fillStyle="#fff6e3"; ctx.font="800 19px 'Baloo 2',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("HOME", gx+105, GROUND_Y-244);
+  drawBoss();
+  /* remaining-count bubble */
+  var remaining = state.total - state.collected;
+  if(remaining>0 && !state.won){
+    var bxx=gx+105, byy=GROUND_Y-300+Math.sin(state.time*2.6)*5;
+    ctx.beginPath(); ctx.arc(bxx,byy,25,0,6.283);
+    ctx.fillStyle="rgba(255,255,255,.94)"; ctx.fill();
+    ctx.strokeStyle=theme.accent; ctx.lineWidth=3.5; ctx.stroke();
+    ctx.fillStyle="#26324a"; ctx.font="800 21px 'Baloo 2',sans-serif";
+    ctx.fillText(remaining, bxx, byy+1);
+  } else if(!state.won){
+    drawStar(gx+105, GROUND_Y-300+Math.sin(state.time*3)*6, 21, state.time*1.2, "#ffd94d");
+  }
+
+  /* items */
+  state.items.forEach(function(it){ if(!it.got) drawItem(it, theme); });
+
+  /* yarn hazards */
+  state.hazards.forEach(function(hz){
+    ctx.save(); ctx.translate(hz.x,hz.y); ctx.rotate(hz.rot);
+    ctx.beginPath(); ctx.arc(0,0,hz.r,0,6.283); ctx.fillStyle="#ff5c8a"; ctx.fill();
+    ctx.strokeStyle="#c93a68"; ctx.lineWidth=4;
+    [-0.7,-0.25,0.25,0.7].forEach(function(o){
+      ctx.beginPath(); ctx.ellipse(0,0,hz.r,Math.abs(o)*hz.r+5,o,0,6.283); ctx.stroke();
+    });
+    ctx.restore();
+  });
+
+  /* boss tosses: treat tubes (boy) / yarn balls (girl) */
+  state.shots.forEach(function(sh){
+    ctx.save(); ctx.translate(sh.x,sh.y); ctx.rotate(sh.rot);
+    if(sh.type==="girl"){
+      ctx.beginPath(); ctx.arc(0,0,sh.r,0,6.283); ctx.fillStyle="#ff8fb0"; ctx.fill();
+      ctx.strokeStyle="#e75480"; ctx.lineWidth=3.5;
+      [-0.6,0,0.6].forEach(function(o){
+        ctx.beginPath(); ctx.ellipse(0,0,sh.r-1,Math.abs(o)*sh.r+4,o,0,6.283); ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle="#fff6e3"; rr(-10,-24,20,48,8); ctx.fill();
+      ctx.strokeStyle="#1f9d63"; ctx.lineWidth=3; rr(-10,-24,20,48,8); ctx.stroke();
+      ctx.fillStyle="#e75480"; ctx.fillRect(-10,-7,20,14);
+      drawPaw(0,13,8,"#b06a2e");
+    }
+    ctx.restore();
+  });
+
+  /* player shadow */
+  var shadowScale = clamp(1 - (GROUND_Y-(player.y+player.h))/420, 0.35, 1);
+  ctx.beginPath();
+  ctx.ellipse(player.x+player.w/2, GROUND_Y+16, 40*shadowScale, 8*shadowScale, 0, 0, 6.283);
+  ctx.fillStyle="rgba(30,50,40,.28)"; ctx.fill();
+
+  /* player: the exact hero drawing */
+  var bobY = (player.grounded && Math.abs(player.vx)>20 && !reduced)
+             ? Math.abs(Math.sin(player.runPhase))*7 : 0;
+  var tilt = clamp(player.vx*0.00035,-0.10,0.10) + (player.grounded?0:clamp(player.vy*0.00012,-0.08,0.12));
+  ctx.save();
+  ctx.translate(player.x+player.w/2, player.y+player.h-bobY);
+  ctx.rotate(tilt*player.face);
+  ctx.scale(player.face*(1+player.squash*0.7), 1-player.squash);
+  if(player.invuln>0 && Math.floor(state.time*14)%2===0) ctx.globalAlpha=0.45;
+  if(heroImg.complete && heroImg.naturalWidth){
+    ctx.drawImage(heroImg, -player.w/2, -player.h, player.w, player.h);
+  } else {
+    ctx.beginPath(); ctx.arc(0,-player.h/2,player.w/2.4,0,6.283);
+    ctx.fillStyle="#ffffff"; ctx.fill();
+  }
+  ctx.restore();
+
+  /* cartoon scratch sparkles on the kitten (no ouch, just sparkles) */
+  if(state.scratch){
+    var sc = state.scratch;
+    ctx.save();
+    ctx.globalAlpha = clamp(sc.t/0.55, 0, 1);
+    ctx.lineCap = "round";
+    for(var sci=0;sci<3;sci++){
+      var sx0 = sc.x - sc.dir*26, sy0 = sc.y - 22 + sci*20;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(sx0, sy0);
+      ctx.quadraticCurveTo(sc.x, sy0+14, sc.x + sc.dir*30, sy0+30); ctx.stroke();
+      ctx.strokeStyle = "#ff8fb0"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx0, sy0+4);
+      ctx.quadraticCurveTo(sc.x, sy0+18, sc.x + sc.dir*30, sy0+34); ctx.stroke();
+    }
+    drawStar(sc.x+34, sc.y-30, 10, state.time*6, "#ffc94d");
+    drawStar(sc.x-36, sc.y+26, 8, -state.time*6, "#ffc4da");
+    ctx.restore();
+  }
+
+  /* particles */
+  state.particles.forEach(function(pt){
+    ctx.save(); ctx.globalAlpha = clamp(1-pt.t/pt.life,0,1);
+    if(pt.star) drawStar(pt.x,pt.y,pt.r*1.7,pt.t*4,pt.color);
+    else { ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.r,0,6.283); ctx.fillStyle=pt.color; ctx.fill(); }
+    ctx.restore();
+  });
+
+  ctx.restore();
+
+  if(state.paused){
+    ctx.fillStyle="rgba(24,34,58,.45)"; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+    ctx.fillStyle="#ffffff"; ctx.font="800 44px 'Baloo 2',sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("Paused", VIEW_W/2, VIEW_H/2-16);
+    ctx.font="700 20px 'Nunito',sans-serif";
+    ctx.fillText("Tap ▶ or press P to keep playing", VIEW_W/2, VIEW_H/2+26);
+  }
+}
+
+/* ============================== resize + loop ============================== */
+function resize(){
+  var r = canvas.getBoundingClientRect();
+  if(r.width < 10) return;
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = Math.round(r.width*dpr);
+  canvas.height = Math.round(r.height*dpr);
+  VIEW_W = clamp(Math.round(VIEW_H * r.width/r.height), 400, 1080);
+  ctx.setTransform(canvas.width/VIEW_W, 0, 0, canvas.height/VIEW_H, 0, 0);
+}
+window.addEventListener("resize", resize);
+if(window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+
+var lastTs = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if(!state.playing) return;
+  var dt = Math.min((ts-lastTs)/1000, 0.033);
+  lastTs = ts;
+  if(dt>0){ update(dt); draw(); }
+}
+requestAnimationFrame(loop);
+refreshIcons();
+})();
+</script>
+</body>
+</html>

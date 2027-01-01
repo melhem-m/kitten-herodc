@@ -1,0 +1,111 @@
+/* ============================== Sneaky II: get out of the house ============================== */
+var HIDE=["wardrobe","sofa","curtain","plant","box","basket"];
+function makeHouse(th){ var d=D(), g=state.goalX; state.maxHearts=state.hearts=1; state.hides=[]; state.guards=[]; state.seen=0;
+  for(var i=0;i<9;i++) state.hides.push({ x:300+i*(g-420)/9, type:HIDE[i%6] });
+  state.platforms=[]; for(i=0;i<4;i++) state.platforms.push({ x:500+i*(g-700)/4, y:GROUND_Y-158, w:170, h:20, hue:0.4 });
+  state.items=state.platforms.map(function(p,k){ var up=k%2===0; return { x:up?p.x+85:p.x+300, y:0, baseY:up?p.y-46:GROUND_Y-46, got:false, phase:k }; }); state.items.forEach(function(q){ q.y=q.baseY; });
+  var n={easy:3,normal:4,hard:5,impossible:6,crazy:7}[d.id], span=(g-560)/n; for(i=0;i<n;i++) state.guards.push({ P:PEOPLE[i%2], x:620+(i+0.6)*span, min:470+i*span, max:470+(i+1)*span-20, dir:i%2?1:-1, wait:0, run:0 }); }
+function hiddenNow(){ if(!state.hides) return null; var cx=player.x+48; if(!player.grounded||player.y+98<GROUND_Y-6||Math.abs(player.vx)>30) return null; return state.hides.filter(function(h){ return Math.abs(h.x-cx)<52; })[0]||null; }
+function sees(g,cx,feet){ var dx=(cx-g.x)*g.dir; return feet>GROUND_Y-125&&dx>-10&&dx<(D().id==="easy"?215:255); }
+function updateHouse(dt){ var d=D(), cx=player.x+48, feet=player.y+98, hid=hiddenNow(), spot=false; state.hid=hid;
+  state.guards.forEach(function(g){ if(g.wait>0){ g.wait-=dt; if(g.wait<=0) g.dir*=-1; } else { g.x+=g.dir*82*Math.sqrt(d.speed)*dt; g.run+=dt*8; if((g.x<g.min&&g.dir<0)||(g.x>g.max&&g.dir>0)) g.wait=0.9; }
+    g.alert=!hid&&sees(g,cx,feet); if(g.alert) spot=true; if(!hid&&Math.abs(cx-g.x)<44&&feet>GROUND_Y-110) state.seen=9; });
+  state.seen=spot||state.seen>5?state.seen+dt:Math.max(0,state.seen-dt*2);
+  if(state.seen>0.42/Math.sqrt(d.speed)&&!state.won&&player.invuln<=0){ var who=state.guards.filter(function(g){ return g.alert; })[0]||state.guards[0]; state.seen=0; sfx("bump"); loseLevel("Caught!",(who.P[0]==="ribbon"?"The girl":"The boy")+" saw you. You found "+state.collected+" of 4 keys."); } }
+function drawHouse(cam){ for(var x=Math.floor((cam-60)/80)*80;x<cam+VIEW_W;x+=160){ ctx.fillStyle="rgba(201,140,80,.16)"; ctx.fillRect(x,0,80,GROUND_Y); }
+  for(x=140;x<state.worldW;x+=560) if(x>cam-200&&x<cam+VIEW_W+40){ box(x,96,150,130,10,"#fff6e3"); box(x+10,106,130,110,6,"#2f3f7d"); drawStar(x+45,146,7,0,"#fff1cd"); drawStar(x+105,176,5,0,"#fff1cd"); ctx.fillStyle="#fff6e3"; ctx.fillRect(x+72,106,6,110); }
+  state.hides.forEach(function(h){ if(h===state.hid) return; ctx.save(); ctx.translate(h.x,GROUND_Y); SPOT[h.type](); ctx.restore(); }); }
+function drawHouseFront(){ var L=D().id==="easy"?215:255; state.guards.forEach(function(g){ ctx.save(); ctx.translate(g.x,GROUND_Y); ctx.scale(g.dir,1); ctx.fillStyle=g.alert?"rgba(255,70,70,.34)":"rgba(255,236,120,.34)"; ctx.beginPath(); ctx.moveTo(8,-118); ctx.lineTo(L,-125); ctx.lineTo(L,0); ctx.lineTo(8,-70); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(g.x,GROUND_Y); ctx.scale(1.45,1.45); person(0,0,g.P,g.dir,g.wait>0?0:g.run,0); ctx.restore(); if(g.alert) tag("!",g.x,GROUND_Y-166,"#e02f4d"); });
+  if(state.hid){ ctx.save(); ctx.translate(state.hid.x,GROUND_Y); SPOT[state.hid.type](); ctx.restore(); tag("Hidden",state.hid.x,GROUND_Y-(state.hid.type==="curtain"?208:150),"#1d7f50"); } }
+
+/* ============================== level creator ============================== */
+var BGS=[["Meadow","meadow"],["Night","moonlight"],["Snow","snow"],["Clouds","clouds"],["Home","vacuum"]];
+var TOOLS=[["Treat",0],["Platform",1],["Moving platform",2],["Spikes",3],["Grass",4],["House",5],["Cat",6],["Rolling yarn",7],["Shadow the Ninja",8],["Big Chonk",9],["Maestro Meow",10],["King Kat",11]];
+var ED=null, LV_MAX=20, OBJ_MAX=70;
+function danger(o){ return o.reduce(function(n,q){ return n+(q[0]===3||q[0]===7?1:q[0]>7?4:0); },0); }
+function dcCap(o){ return Math.min(1000,100+danger(o)*100); }
+function cleanLevel(l){ if(!l||!Array.isArray(l.o)) return null; return { n:String(l.n||"My level").slice(0,20), dc:clamp(Math.round(+l.dc||0),0,1000), bg:clamp(Math.floor(+l.bg||0),0,BGS.length-1), w:+l.w||0, o:l.o.slice(0,OBJ_MAX).filter(Array.isArray).map(function(q){ return [clamp(Math.floor(+q[0]||0),0,11),clamp(Math.round(+q[1]||0),200,2700),clamp(Math.round(+q[2]||0),60,GROUND_Y)]; }) }; }
+function customTheme(l){ var t={}, b=themeById(BGS[l.bg][1]); for(var k in b) t[k]=b[k]; ["boss","meter","springs","bouncy","ride","goalText","total","rollers"].forEach(function(k){ delete t[k]; });
+  t.gravity=1650; t.jump=795; t.friction=b.friction>0.9?0.95:0.8; t.hazard=null; t.noRoll=true; t.collect="paw"; t.collectLabel="Treats"; t.itemName="treats"; t.name=l.n; t.custom=l; t.flat=Math.min(l.dc,dcCap(l.o)); t.goalText="A level made by you! Collect everything"+(l.o.some(function(q){ return q[0]>7; })?", bop the boss when he is tired,":"")+" and get home."; return t; }
+function applyCustom(l){ state.items=[]; state.platforms=[]; state.hazards=[]; state.spikes=[]; state.houses=[]; state.grass=[]; state.waves=[]; state.catShots=[]; state.boss=null; var d=D(), cats=0, hp=0;
+  l.o.forEach(function(q,i){ var t=q[0],x=q[1],y=q[2];
+    if(t===0) state.items.push({x:x,y:y,baseY:y,got:false,phase:i,kind:"paw"}); if(t===6) state.items.push({x:x,y:y,baseY:y,got:false,phase:i,kind:"friend",col:FRIENDS[cats++%6][1]});
+    if(t===1||t===2) state.platforms.push({x:x-75,y:y,w:150,h:22,hue:0.5,mv:t===2?{o:x-75,r:110,p:i}:null});
+    if(t===3) state.spikes.push(x); if(t===4){ state.grass.push(x); state.platforms.push({x:x-60,y:GROUND_Y-56,w:120,h:10,hide:true}); }
+    if(t===5){ state.houses.push(x); state.platforms.push({x:x-84,y:GROUND_Y-150,w:168,h:10,hide:true}); }
+    if(t===7) state.hazards.push({x:x,y:GROUND_Y-27,r:27,min:x-130,max:x+130,dir:i%2?1:-1,speed:115*d.speed,rot:0});
+    if(t>7&&!state.boss){ var b=CATBOSS[t-8]; hp=b.hp; state.boss={type:"cat",def:b,x:x,y:GROUND_Y,vx:0,vy:0,face:-1,s:"walk",t:2.2,n:0,bops:0,pop:0,min:Math.max(260,x-520),max:Math.min(2700,x+520)}; } });
+  state.total=state.items.length+hp; if(!state.total){ state.items.push({x:1500,y:GROUND_Y-46,baseY:GROUND_Y-46,got:false,phase:0,kind:"paw"}); state.total=1; } }
+function updateCustom(dt){ var cx=player.x+48, feet=player.y+98, t=state.time;
+  state.platforms.forEach(function(p){ if(!p.mv) return; var nx=p.mv.o+Math.sin(t*1.1+p.mv.p)*p.mv.r, dx=nx-p.x; [player].concat(state.mates).forEach(function(m){ if(m.grounded&&Math.abs(m.y+98-p.y)<3&&m.x+78>p.x&&m.x+18<p.x+p.w) m.x+=dx; }); p.x=nx; });
+  state.spikes.forEach(function(x){ if(Math.abs(cx-x)<46&&feet>GROUND_Y-22) hurt(cx<x?-1:1,-330,"Ouch, spikes! Jump over them."); state.mates.forEach(function(m){ if(Math.abs(m.x+48-x)<46&&m.y+98>GROUND_Y-22) bumpMate(m,m.x+48<x?-1:1); }); }); }
+function drawCustomBack(){ state.houses.forEach(function(x){ var g=GROUND_Y; box(x-70,g-108,140,108,4,"#ffe3b0"); ctx.fillStyle="#c9503f"; ctx.beginPath(); ctx.moveTo(x-90,g-104); ctx.lineTo(x-62,g-150); ctx.lineTo(x+62,g-150); ctx.lineTo(x+90,g-104); ctx.fill(); box(x-18,g-62,36,62,8,"#8a5530"); [-48,48].forEach(function(o){ box(x+o-15,g-82,30,30,4,"#7fd0ee"); ctx.fillStyle="#fff"; ctx.fillRect(x+o-1.5,g-82,3,30); }); ctx.fillStyle="#ffc94d"; ctx.beginPath(); ctx.arc(x+10,g-30,3.5,0,6.283); ctx.fill(); });
+  state.grass.forEach(function(x){ var g=GROUND_Y; box(x-62,g-52,124,58,16,"#4fa84a"); ctx.fillStyle="#7fd06a"; for(var i=-5;i<=5;i++){ ctx.beginPath(); ctx.moveTo(x+i*11-7,g-44); ctx.quadraticCurveTo(x+i*11-3,g-60,x+i*11+(i%2?5:-5),g-66); ctx.quadraticCurveTo(x+i*11+5,g-56,x+i*11+7,g-44); ctx.fill(); } });
+  state.spikes.forEach(function(x){ for(var i=-1;i<=1;i++){ ctx.fillStyle="#5d6780"; ctx.beginPath(); ctx.moveTo(x+i*24-13,GROUND_Y+3); ctx.lineTo(x+i*24,GROUND_Y-34); ctx.lineTo(x+i*24+13,GROUND_Y+3); ctx.fill(); ctx.fillStyle="#d5dceb"; ctx.beginPath(); ctx.moveTo(x+i*24-13,GROUND_Y+3); ctx.lineTo(x+i*24,GROUND_Y-34); ctx.lineTo(x+i*24-2,GROUND_Y+3); ctx.fill(); } }); }
+function startCustom(l){ if(netStart({k:"own",l:cleanLevel(l)})) return; state.run={own:l}; startGame(3,customTheme(l)); }
+function renderCreate(){ $("edBox").hidden=!ED; $("madeBox").hidden=!!ED; if(ED){ drawEd(); return; }
+  $("madeList").innerHTML=save.levels.length?save.levels.map(function(l,i){ return '<div class="row"><div><b>'+esc(l.n)+'</b><p>Friends win '+DC+money(Math.min(l.dc,dcCap(l.o)))+" · "+l.o.length+" things · "+BGS[l.bg][0]+" · won "+(l.w||0)+' times</p></div><button type="button" class="buy own" data-own="'+i+'">Play</button><button type="button" class="buy" data-edit="'+i+'">Edit</button></div>'; }).join(""):'<p class="lead">You have not made a level yet. Tap New level to start!</p>';
+  $("newLv").disabled=save.levels.length>=LV_MAX; }
+function edit(i){ ED={ i:i, tool:0, l:i<0?{n:"My level "+(save.levels.length+1),dc:100,bg:0,w:0,o:[[0,500,406],[1,800,GROUND_Y-120],[0,800,GROUND_Y-168],[3,1150,GROUND_Y],[0,1400,406]]}:cleanLevel(save.levels[i]), un:[], sure:false };
+  $("edName").value=ED.l.n; $("edBg").innerHTML=BGS.map(function(b,k){ return '<option value="'+k+'"'+(k===ED.l.bg?" selected":"")+'>'+b[0]+'</option>'; }).join(""); $("edDel").textContent="Delete"; $("edDel").hidden=i<0; $("edMsg").textContent="Pick a thing, then tap in the picture to place it. Slide the picture sideways to see more."; renderCreate(); }
+function drawEd(){ var l=ED.l, cap=dcCap(l.o); if(l.dc>cap) l.dc=cap; $("edDc").max=cap; $("edDc").value=l.dc; $("edDcV").textContent=l.dc+" of "+cap+" (more danger = more coins, up to 1,000)";
+  $("tools").innerHTML=TOOLS.map(function(t){ return '<button type="button" data-tool="'+t[1]+'" aria-pressed="'+(ED.tool===t[1])+'">'+t[0]+'</button>'; }).join("")+'<button type="button" class="er" data-tool="-1" aria-pressed="'+(ED.tool===-1)+'">Eraser</button>';
+  var cv=$("edCv"), keep=[ctx,VIEW_W,VIEW_H,state.run], g=cv.getContext("2d"); state.run={own:l}; ctx=g; VIEW_W=3000; VIEW_H=540; try{ buildLevel(3,customTheme(l)); state.camX=0; g.setTransform(cv.width/3000,0,0,cv.width/3000,0,0); draw(); } finally{ ctx=keep[0]; VIEW_W=keep[1]; VIEW_H=keep[2]; state.run=keep[3]; } $("toast").classList.remove("show"); }
+$("edCv").addEventListener("click",function(e){ if(!ED) return; var r=this.getBoundingClientRect(), k=3000/r.width, x=(e.clientX-r.left)*k, y=(e.clientY-r.top)*k, o=ED.l.o, t=ED.tool, m=$("edMsg"); m.textContent="";
+  if(t<0){ var best=-1,bd=90; o.forEach(function(q,i){ var yy=q[0]===3||q[0]===4||q[0]===7?GROUND_Y-25:q[0]===5||q[0]>7?GROUND_Y-75:q[2], h=Math.hypot(q[1]-x,yy-y); if(h<bd){ bd=h; best=i; } }); if(best<0){ m.textContent="Tap on a thing to erase it."; return; } ED.un.push(o.slice()); ED.l.o=o.filter(function(_,i){ return i!==best; }); sfx("scratch"); drawEd(); return; }
+  if(o.length>=OBJ_MAX){ m.textContent="The level is full. Erase something first."; return; } if(x<230||x>2680){ m.textContent="Leave some space at the start and at the home."; return; }
+  if(t>7&&o.some(function(q){ return q[0]>7; })){ m.textContent="One boss per level. Erase the old boss first."; return; }
+  x=Math.round(x/20)*20; if(t===0||t===6) y=clamp(Math.round(y/20)*20,120,GROUND_Y-46); else if(t<3) y=clamp(Math.round(y/20)*20,150,GROUND_Y-90); else y=GROUND_Y; ED.un.push(o.slice()); ED.l.o=o.concat([[t,x,y]]); sfx("collect"); drawEd(); });
+$("tools").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b){ ED.tool=+b.dataset.tool; sfx("click"); var s=$("tools").scrollLeft; drawEd(); $("tools").scrollLeft=s; } });
+$("edName").addEventListener("input",function(){ ED.l.n=this.value.slice(0,20); }); $("edBg").addEventListener("change",function(){ ED.l.bg=+this.value; drawEd(); });
+$("edDc").addEventListener("input",function(){ ED.l.dc=+this.value; $("edDcV").textContent=ED.l.dc+" of "+dcCap(ED.l.o); });
+$("edUndo").addEventListener("click",function(){ if(ED.un.length){ ED.l.o=ED.un.pop(); drawEd(); } });
+function keepLevel(){ var l=cleanLevel(ED.l); l.n=l.n.trim()||"My level"; if(ED.i<0){ save.levels.push(l); ED.i=save.levels.length-1; } else save.levels[ED.i]=l; checkAch(); store(); return ED.i; }
+$("edSave").addEventListener("click",function(){ keepLevel(); ED=null; sfx("win"); renderCreate(); });
+$("edTest").addEventListener("click",function(){ var i=keepLevel(); ED=null; closeSheets(true); startCustom(save.levels[i]); });
+$("edDel").addEventListener("click",function(){ if(!ED.sure){ ED.sure=true; this.textContent="Tap again to delete"; return; } save.levels.splice(ED.i,1); ED=null; store(); renderCreate(); });
+$("newLv").addEventListener("click",function(){ sfx("click"); edit(-1); });
+$("madeList").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b) return; if(b.dataset.own){ closeSheets(true); startCustom(save.levels[+b.dataset.own]); } else edit(+b.dataset.edit); });
+
+/* ============================== Cats vs Dogs ============================== */
+var ARMY=[ {n:"Kitten",cost:20,hp:32,dmg:8,sp:62,r:44,cd:0.8,look:"c:#ffb060",w:62}, {n:"Ninja",cost:35,hp:30,dmg:12,sp:115,r:44,cd:0.6,look:"ninja",w:66}, {n:"Pianist",cost:45,hp:28,dmg:11,sp:46,r:200,cd:1.1,look:"piano",w:68}, {n:"Big Chonk",cost:60,hp:125,dmg:13,sp:36,r:52,cd:1,look:"fat",w:84} ];
+var DOGS=[["#d9a066","#a86f3a",0.8],["#6d6f86","#46475a",0.9],["#ffd9ea","#e59cbf",0.9],["#a8744f","#6f4526",1.25]];
+function startWar(){ sfx("click"); closeSheets(true); $("heroScreen").style.display="none"; $("gameScreen").classList.add("on"); $("winOverlay").classList.remove("on"); party.n=1; buildPads(); clearPins(); document.body.classList.add("war");
+  state.run={mode:"war"}; state.theme=themeById("war"); state.playing=true; state.paused=state.won=state.lost=false; state.token++; state.time=0; state.score=0; state.mates=[]; state.got=[0,0,0,0]; state.bumps=1; state.particles=[]; state.hunt=null; state.level=3; state.total=3; state.collected=0; state.maxHearts=0; state.goalX=9000; player.x=430; player.y=300; resize(); refreshIcons();
+  state.war={ cats:0, dogs:0 }; $("goalText").textContent="Tap a cat to send it into battle. Knock down the dog house! First to 3 rounds wins 750."; $("scoreVal").parentNode.style.display="none";
+  $("warBar").innerHTML=ARMY.map(function(a,i){ return '<button type="button" data-send="'+i+'"><canvas width="100" height="102" aria-hidden="true"></canvas><span><b>'+a.n+'</b>'+a.cost+' fish</span></button>'; }).join(""); $("warBar").querySelectorAll("canvas").forEach(function(c,i){ lookPic(c,ARMY[i].look); }); $("toast").classList.add("low"); warRound(); window.scrollTo(0,0); }
+function warRound(){ var w=state.war; w.u=[]; w.shots=[]; w.hc=w.hd=100; w.e=40; w.de=25; w.t=80; w.next=0; w.over=0; toast("Round "+(w.cats+w.dogs+1)+"! Send your cats!",1800); warHUD(); }
+function warHUD(){ var w=state.war; $("levelPill").textContent="Cats vs Dogs · "+D().name; $("heartPill").textContent="Cats "+w.cats+" : "+w.dogs+" Dogs"; $("collectLbl").textContent="Fish"; $("collectVal").textContent=Math.floor(w.e); $("timeVal").textContent=Math.max(0,Math.ceil(w.t)); $("progressFill").style.width=w.e+"%"; $("warBar").querySelectorAll("button").forEach(function(b,i){ b.disabled=w.e<ARMY[i].cost||w.over>0; }); }
+function send(side,i){ var a=ARMY[i], w=state.war; if(w.over>0||w.u.filter(function(u){ return u.s===side; }).length>=12) return false; if(!side){ if(w.e<a.cost) return false; w.e-=a.cost; sfx("jump"); } w.u.push({ s:side,k:i,x:side?910:90,hp:a.hp,cd:0.3,hit:0,ph:Math.random()*6,y:Math.random()*22 }); return true; }
+$("warBar").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b&&state.war&&!state.paused) send(0,+b.dataset.send); });
+window.addEventListener("keydown",function(e){ if(state.war&&state.playing&&!state.paused&&/^[1-4]$/.test(e.key)) send(0,+e.key-1); });
+function updateWar(dt){ var w=state.war, mult={easy:0.7,normal:1,hard:1.3,impossible:1.6,crazy:1.9}[D().id]; if(state.paused||state.won||state.lost) return; state.time+=dt; tickPlay(dt);
+  state.particles=state.particles.filter(function(q){ q.t+=dt; q.x+=q.vx*dt; q.y+=q.vy*dt; q.vy+=520*dt; return q.t<q.life; });
+  if(w.over>0){ w.over-=dt; if(w.over<=0){ if(w.cats>=3) winLevel(); else if(w.dogs>=3) loseLevel("The dogs won the war","They won 3 rounds, you won "+w.cats+". Try mixing your army!"); else warRound(); } return; }
+  w.t-=dt; w.e=Math.min(100,w.e+14*dt); w.de=Math.min(100,w.de+14*mult*dt); if(w.de>=ARMY[w.next].cost+4){ if(send(1,w.next)) w.de-=ARMY[w.next].cost; w.next=Math.floor(Math.random()*4); }
+  w.u.forEach(function(u){ var a=ARMY[u.k], dir=u.s?-1:1, foe=null, bd=1e9; u.cd-=dt; u.hit=Math.max(0,u.hit-dt); w.u.forEach(function(q){ var d=(q.x-u.x)*dir; if(q.s!==u.s&&q.hp>0&&d>-30&&d<bd){ bd=d; foe=q; } });
+    var base=u.s?u.x-86:914-u.x, inF=foe&&bd<a.r, inB=!inF&&base<a.r-10; if(!inF&&!inB){ u.x+=dir*a.sp*dt; return; }
+    if(u.cd<=0){ u.cd=a.cd; u.atk=0.2; if(u.k===2) w.shots.push({x:u.x,x0:u.x,to:inF?foe:null,tx:u.s?70:930,s:u.s,d:a.dmg,t:0}); else if(inF){ foe.hp-=a.dmg; foe.hit=0.15; } else dent(u.s,a.dmg*0.5); } });
+  w.shots=w.shots.filter(function(s){ s.t+=dt*2.2; var tx=s.to?s.to.x:s.tx; s.x=s.x0+(tx-s.x0)*s.t; s.y=370-Math.sin(Math.min(1,s.t)*3.14)*80; if(s.t<1) return true; if(s.to){ s.to.hp-=s.d; s.to.hit=0.15; } else dent(s.s,s.d*0.5); return false; });
+  w.u.forEach(function(u){ if(u.hp<=0&&!u.gone){ u.gone=true; burst(u.x,400,10,["#ffffff","#ffd94d"]); beep(u.s?200:520,90,0.12,"triangle",0.05); } if(u.atk) u.atk=Math.max(0,u.atk-dt); }); w.u=w.u.filter(function(u){ return !u.gone; });
+  function dent(side,d){ if(side) w.hc-=d; else w.hd-=d; }
+  if(w.hd<=0||w.hc<=0||w.t<=0){ var cat=w.hd<=0||(w.hc>0&&w.hc>=w.hd); if(cat) w.cats++; else w.dogs++; state.collected=w.cats; w.over=2.2; w.say=cat?"Cats win the round!":"Dogs win the round!"; sfx(cat?"win":"bump"); }
+  warHUD(); }
+function dog(x,y,k,face,run,hit){ var c=DOGS[k], S=c[2]*1.05; ctx.save(); ctx.translate(x,y); ctx.scale(face*S,S); ctx.lineCap="round"; var L=Math.sin(run)*7;
+  ctx.strokeStyle=c[1]; ctx.lineWidth=11; [-20,-8,12,24].forEach(function(q,i){ ctx.beginPath(); ctx.moveTo(q,-24); ctx.lineTo(q+(i%2?L:-L),-4); ctx.stroke(); }); ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(-28,-40); ctx.quadraticCurveTo(-46,-48,-44,-64+L); ctx.stroke();
+  ctx.fillStyle=c[0]; ctx.beginPath(); ctx.ellipse(0,-34,33,18,0,0,6.283); ctx.fill(); ctx.fillStyle="#fff4df"; ctx.beginPath(); ctx.ellipse(6,-26,20,9,0,0,6.283); ctx.fill(); ctx.fillStyle="#d92f4a"; ctx.save(); ctx.translate(24,-46); ctx.rotate(0.5); ctx.fillRect(-5,-13,8,26); ctx.restore();
+  ctx.fillStyle=c[0]; ctx.beginPath(); ctx.arc(32,-60,19,0,6.283); ctx.fill(); ctx.fillStyle="#fff4df"; ctx.beginPath(); ctx.ellipse(46,-54,13,9,0,0,6.283); ctx.fill(); ctx.fillStyle="#2a1f28"; ctx.beginPath(); ctx.ellipse(56,-58,5,4,0,0,6.283); ctx.arc(37,-65,3.4,0,6.283); ctx.fill();
+  ctx.fillStyle=c[1]; if(k===2){ [[24,-80,11],[36,-82,10],[14,-66,11]].forEach(function(q){ ctx.beginPath(); ctx.arc(q[0],q[1],q[2],0,6.283); ctx.fill(); }); } else { ctx.beginPath(); ctx.ellipse(20,-58,8,17,0.25,0,6.283); ctx.fill(); } if(k===3){ ctx.fillStyle="#fff"; ctx.beginPath(); ctx.moveTo(44,-48); ctx.lineTo(48,-55); ctx.lineTo(51,-48); ctx.fill(); }
+  ctx.strokeStyle="#2a1f28"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(46,-52,6,0.3,2.4); ctx.stroke(); ctx.restore(); }
+function drawWar(){ var w=state.war, sc=VIEW_W/1000, oy=(VIEW_H-540*sc)/2; ctx.fillStyle="#5fae52"; ctx.fillRect(0,0,VIEW_W,VIEW_H); ctx.fillStyle="#8fd3f0"; ctx.fillRect(0,0,VIEW_W,oy+200*sc); ctx.save(); ctx.translate(0,oy); ctx.scale(sc,sc);
+  var g=ctx.createLinearGradient(0,0,0,430); g.addColorStop(0,"#8fd3f0"); g.addColorStop(1,"#fdf3d0"); ctx.fillStyle=g; ctx.fillRect(0,0,1000,440); ctx.fillStyle="#fff1b8"; ctx.beginPath(); ctx.arc(500,130,48,0,6.283); ctx.fill();
+  ctx.fillStyle="#a9dc8a"; ctx.beginPath(); ctx.moveTo(0,400); ctx.quadraticCurveTo(240,270,500,380); ctx.quadraticCurveTo(760,260,1000,390); ctx.lineTo(1000,540); ctx.lineTo(0,540); ctx.fill(); ctx.fillStyle="#5fae52"; ctx.fillRect(0,420,1000,120); ctx.fillStyle="#7cc768"; ctx.fillRect(0,420,1000,9); ctx.fillStyle="#d8b27a"; ctx.fillRect(60,442,880,44);
+  /* cat castle, dog house */
+  box(4,268,112,180,6,"#d29a5c"); [4,42,80].forEach(function(x){ box(x,248,36,34,4,"#d29a5c"); }); box(34,372,52,76,24,"#6b4226"); drawPaw(60,328,17,"#8a5530"); box(884,320,112,128,6,"#c9503f"); ctx.fillStyle="#8f2f2a"; ctx.beginPath(); ctx.moveTo(866,328); ctx.lineTo(940,244); ctx.lineTo(1014,328); ctx.fill(); box(912,366,56,82,28,"#3b2024"); box(916,292,48,24,10,"#fff4df");
+  [[w.hc,10,"#e23c6c"],[w.hd,840,"#1d7cab"]].forEach(function(b){ box(b[1],206,150,22,11,"#26324a"); if(b[0]>0) box(b[1]+3,209,Math.max(16,144*b[0]/100),16,8,b[2]); });
+  w.u.slice().sort(function(a,b){ return a.y-b.y; }).forEach(function(u){ var a=ARMY[u.k], y=452+u.y, lunge=(u.atk?14:0)*(u.s?-1:1), hop=reduced?0:Math.abs(Math.sin(state.time*8+u.ph))*5; ctx.fillStyle="rgba(40,50,20,.25)"; ctx.beginPath(); ctx.ellipse(u.x,y+3,a.w*0.42,6,0,0,6.283); ctx.fill();
+    ctx.globalAlpha=u.hit?0.55:1; if(u.s) dog(u.x+lunge,y-hop,u.k,-1,state.time*9+u.ph); else drawLook(a.look,u.x+lunge,y-hop,a.w,1,0,u.hit?0.55:1); ctx.globalAlpha=1; var top=y-a.w-22; if(u.hp<a.hp){ box(u.x-22,top,44,7,3,"#26324a"); box(u.x-21,top+1,Math.max(4,42*u.hp/a.hp),5,2,u.s?"#4fb8ee":"#ff7aa2"); } });
+  w.shots.forEach(function(s){ if(s.s){ ctx.strokeStyle="#fff"; ctx.lineWidth=7; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(s.x-9,s.y); ctx.lineTo(s.x+9,s.y); ctx.stroke(); ctx.fillStyle="#fff"; [-10,10].forEach(function(o){ ctx.beginPath(); ctx.arc(s.x+o,s.y-4,5,0,6.283); ctx.arc(s.x+o,s.y+4,5,0,6.283); ctx.fill(); }); } else { ctx.save(); ctx.lineCap="round"; note(ctx,s.x-6,s.y+10,0.5,"#ffd94d"); ctx.restore(); } });
+  state.particles.forEach(function(q){ ctx.globalAlpha=clamp(1-q.t/q.life,0,1); ctx.fillStyle=q.color; ctx.beginPath(); ctx.arc(q.x,q.y,q.r,0,6.283); ctx.fill(); }); ctx.globalAlpha=1;
+  ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round"; ctx.strokeStyle="#26324a"; ctx.fillStyle="#fff"; ctx.lineWidth=10; ctx.font="800 46px 'Baloo 2',sans-serif"; var m=state.paused?"Paused":w.over>0?w.say:w.cats+" : "+w.dogs; ctx.strokeText(m,500,60); ctx.fillText(m,500,60); ctx.restore(); }

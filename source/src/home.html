@@ -1,0 +1,90 @@
+<div id="heroScreen">
+  <div class="topbar">
+    <button class="me" id="meBtn" type="button" aria-label="Open your profile"><img class="heroPic" src="data:," alt=""><span><b id="meName"></b><em id="meRank"></em><small id="meLv"></small><i><u id="meBar"></u></i></span></button>
+    <span class="spacer"></span>
+    <span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span>
+    <span class="purse"><i class="stamp"></i><b class="stampVal">0</b></span>
+  </div>
+  <nav class="menu"><button class="top-btn shop" id="shopBtn" type="button">The Shop</button><button class="top-btn upg" id="upBtn" type="button">Upgrades</button><button class="top-btn mul" id="mulBtn" type="button">Multiplayer</button><button class="top-btn make" id="makeBtn" type="button">Create</button><button class="top-btn gifts" id="giftBtn" type="button">Daily gifts<em id="giftBadge" hidden></em></button><button class="top-btn ach" id="achBtn" type="button">Achievements<em id="achBadge" hidden></em></button></nav>
+  <p class="warn" id="saveWarn" role="status" hidden></p>
+  <div class="team" id="team" hidden></div>
+  <section class="hero" aria-label="Meet your hero">
+    @@STAGE@@
+    <div class="hero-copy">
+      <span class="kicker">Meet your hero!</span>
+      <h1>Daisy the Fluffy Kitten</h1>
+      <p>Win levels to earn Daisy Coins, then spend them on skins, potions and new game modes.</p>
+      <h2 class="mini">How brave are you?</h2>
+      <div class="diffs" id="diffs" role="group" aria-label="Difficulty"></div>
+      <p class="diff-note" id="diffNote"></p>
+      <button class="big-btn" id="bigPlay" type="button">Play</button>
+      <div class="howto">
+        <span><b>← →</b> or buttons to run</span>
+        <span><b>↑ / Space</b> to jump</span>
+      </div>
+    </div>
+  </section>
+  <section class="panel"><h2>Chapter 1 <small id="ch1Note"></small></h2><div class="lv-grid" id="ch0"></div></section>
+  <section class="panel"><h2>Chapter 2 <small id="ch2Note"></small></h2><div class="lv-grid" id="ch1"></div></section>
+  <section class="panel"><h2>Cat bosses <small id="cbNote"></small></h2><div class="lv-grid four" id="bosses"></div></section>
+  <section class="panel"><h2>Game modes <small>Buy once, play forever</small></h2><div class="lv-grid four" id="modes"></div></section>
+  <section class="panel"><h2>Specials</h2><div class="lv-grid four" id="specials"></div></section>
+</div>
+
+<section class="sheet" id="shopSheet" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="shopTitle">The Shop</h2><span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span><button class="top-btn" data-close type="button">Back</button></div>
+    <h3>Skins</h3><div class="skins" id="skinList"></div>
+    <div class="two"><div><h3>Potions</h3><div id="potionList"></div></div><div><h3>Game passes</h3><div id="passList"></div></div></div>
+  </div>
+</section>
+<section class="sheet" id="achSheet" role="dialog" aria-modal="true" aria-labelledby="achTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="achTitle">Achievements</h2><span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span><button class="top-btn" data-close type="button">Back</button></div>
+    <div id="achList"></div>
+  </div>
+</section>
+<section class="sheet" id="upSheet" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="upTitle">Upgrades</h2><span class="purse"><i class="stamp"></i><b class="stampVal">0</b></span><button class="top-btn" data-close type="button">Back</button></div>
+    <p class="lead">You earn 5 stamps every time you win. Stamps buy upgrades that last forever.</p><div id="upList"></div>
+  </div>
+</section>
+<section class="sheet" id="meSheet" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="meTitle">Profile check</h2><button class="top-btn" data-close type="button">Back</button></div>
+    <div class="profile"><canvas id="meCat" width="270" height="276" aria-hidden="true"></canvas><div><label for="nameIn">Username</label><input id="nameIn" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Type your name"><div class="xp"><b id="pLv"></b><i><u id="pBar"></u></i><span id="pXp"></span></div><dl id="stats"></dl></div></div>
+    <h3>Tier rank</h3><div class="ranks" id="ranks"></div>
+    <h3>Name your family cats</h3><p class="lead">The names are kept with your saved game, not inside the game file.</p><div class="fam" id="famList"></div>
+    <div class="saves"><h3>Saved game</h3><p class="lead" id="saveState" role="status"></p><button class="buy own" id="whoBtn" type="button">Change player</button>
+    <label for="codeBox">Save code: copy it to back up or move the game to another device</label><textarea id="codeBox" rows="3" spellcheck="false" autocomplete="off"></textarea><div class="codes"><button class="buy" id="codeCopy" type="button">Copy my code</button><button class="buy own" id="codeLoad" type="button">Load a code</button></div><p id="codeMsg" role="status"></p></div>
+  </div>
+</section>
+<section class="sheet" id="mulSheet" role="dialog" aria-modal="true" aria-labelledby="mulTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="mulTitle">Multiplayer</h2><button class="top-btn" data-close type="button">Back</button></div>
+    <div class="netbox" id="netBox"><h3>Each on your own device</h3><p id="netSay" role="status"></p>
+      <div id="netOff"><p class="lead">Open the game's web link on both tablets. One taps Host a game, the others type the code.</p><div class="codes"><button class="buy" id="netHost" type="button">Host a game</button><form class="add" id="netForm"><label class="vh" for="netIn">Game code</label><input id="netIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button class="buy own" type="submit">Join</button></form></div></div>
+      <div id="netOn" hidden><div class="code" id="netCode"></div><div id="netList"></div><div class="codes"><button class="buy own" id="netTeam" type="button">Play levels together</button><button class="buy" id="netHunt" type="button">Become the Cat</button><button class="buy on" id="netLeave" type="button">Leave</button></div></div></div>
+    <h3>Everyone on this device</h3><p class="lead">Add your friends, pick how many players, and go!</p>
+    <div class="two"><div><h3>Add friend</h3><form class="add" id="addForm"><label class="vh" for="addIn">Friend's name</label><input id="addIn" maxlength="12" autocomplete="off" placeholder="Friend's name"><button class="buy own" type="submit">Add</button></form><p id="addMsg" role="status"></p><div id="friendList"></div></div>
+    <div><h3>Players</h3><div class="counts" id="counts"></div><div id="seats"></div><h3>Special game</h3><button class="hunt" id="huntBtn" type="button"><b>Become the Cat</b><span>Free! One player is the cat. Everyone else must hide.</span></button><button class="big-btn" id="teamBtn" type="button">Play levels together</button></div></div>
+  </div>
+</section>
+<section class="sheet" id="farmSheet" role="dialog" aria-modal="true" aria-labelledby="farmTitle">
+  <div class="sheet-in">
+    <div class="sheet-top"><h2 id="farmTitle">DC Farmer</h2><span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span><button class="top-btn" data-close type="button">Back</button></div>
+    <p class="lead" id="farmMsg"></p><div class="farm" id="farm"></div>
+  </div>
+</section>
+<section class="sheet" id="whoSheet" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+  <div class="sheet-in"><div class="sheet-top"><h2 id="whoTitle">Who is playing?</h2><button class="top-btn" id="whoBack" data-close type="button">Back</button></div><div id="whoList"></div></div>
+</section>
+<section class="sheet" id="giftSheet" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><div class="sheet-in"><div class="sheet-top"><h2 id="giftTitle">Daily gifts</h2><span class="purse"><i class="dc">dc</i><b class="coinVal">15</b></span><button class="top-btn" data-close type="button">Back</button></div><p class="lead" id="giftNow"></p><div class="gifts-grid" id="giftList"></div></div></section>
+<section class="sheet" id="makeSheet" role="dialog" aria-modal="true" aria-labelledby="makeTitle"><div class="sheet-in"><div class="sheet-top"><h2 id="makeTitle">Level creator</h2><button class="top-btn" data-close type="button">Back</button></div>
+  <div id="madeBox"><button class="big-btn" id="newLv" type="button">New level</button><h3>Created by you</h3><div id="madeList"></div></div>
+  <div id="edBox" hidden><div class="edtop"><div><label for="edName">Name</label><input id="edName" maxlength="20" autocomplete="off"></div><div><label for="edBg">World</label><select id="edBg"></select></div><div class="wide"><label for="edDc">Coins your friends win: <span id="edDcV"></span></label><input id="edDc" type="range" min="0" max="1000" step="10"></div></div>
+  <div class="tools" id="tools"></div><div class="edwrap"><canvas id="edCv" width="2100" height="378" aria-label="Level picture. Tap to place things."></canvas></div><p id="edMsg" role="status"></p>
+  <div class="codes"><button class="buy own" id="edTest" type="button">Save and play</button><button class="buy" id="edSave" type="button">Save</button><button class="buy on" id="edUndo" type="button">Undo</button><button class="buy on" id="edDel" type="button">Delete</button></div></div></div></section>
+<section class="sheet" id="tySheet" role="dialog" aria-modal="true" aria-labelledby="tyTitle"><div class="sheet-in"><div class="sheet-top"><h2 id="tyTitle">Cat Tycoon</h2><button class="top-btn" data-close type="button">Back</button></div>
+  <div class="tytop"><span class="purse"><b id="tyFish">0</b> fish</span><span class="purse"><b id="tyRate">0</b> a second</span></div><canvas id="tyCv" width="1500" height="645" aria-label="Your cat world. Tap to catch fish."></canvas><p id="tySay" class="lead" role="status"></p><div class="tylist" id="tyList"></div></div></section>
