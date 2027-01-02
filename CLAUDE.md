@@ -34,12 +34,14 @@ Needs only Python 3. It writes:
 | File | Contents |
 |---|---|
 | `data.js`, `data2.js`, `data3.js` | Levels, modes, prices, difficulties, ranks, gifts, achievements, save defaults. **Most price changes are here** |
-| `skins.js`, `skins2.js`, `skins3.js` | Code that paints each outfit over `hero.png` |
+| `skins.js` to `skins4.js` | Code that paints each outfit over `hero.png` |
 | `powers.js` | `POW`: each cat's power, the Power button, helper cats |
 | `menu.js` | Home, shop, profile, upgrades, farm, winning, losing and paying coins |
 | `cloud.js` | Saving, save codes, checking a loaded save |
 | `modes.js`, `catboss.js`, `party.js`, `create.js` | Worlds, cat bosses, same-device play and Become the Cat, level creator, Sneaky II, Cats vs Dogs |
 | `world2.js` | Raining Gifts, The King's Party, Cat Tycoon |
+| `prison.js` | Loot and Buy Cats, and Cat Dimension |
+| `extras.js` | Settings, music, live poll, live chat |
 | `net.js` | Two-device lobby and syncing |
 | `web.js` | How devices connect: direct link first, relay second |
 | `admin.js`, `admin.json` | The Admin test, the Admin panel, and the scrambled signing key |
@@ -52,9 +54,9 @@ To add a skin: `SKINS.push` with a new id, a `PAINT.<id>` function, and a `POW.<
 
 **Coins (DC).** Start with 15. A win pays Easy 5, Normal 7.5, Hard 15, Impossible 100, Crazy 500, times the player's rank and any 2x Money. There is no win-streak bonus.
 
-**Modes.** The Sneaky 100, Cat Friends 250, Christmas 275, Cats vs Dogs 285 (pays 750), Sneaky II 345 (pays 400), New Year's 350, DC Farmer 1,000 (player level 5). Cat bosses open at level 10 and pay 500 once a day each. Cat Tycoon is free, just for fun, and never pays DC.
+**Modes.** The Sneaky 100, Cat Friends 250, Christmas 275, Cats vs Dogs 285 (pays 750), Sneaky II 345 (pays 400), New Year's 350, Loot and Buy Cats 7,500 (pays 10,000, meant to be the hardest mode), DC Farmer 1,000 (player level 5). Cat bosses open at level 10 and pay 500 once a day each. Cat Tycoon is free, just for fun, and never pays DC.
 
-**Specials.** Raining Gifts costs 200 and pays 625 a win. The King's Party is free from level 40 and pays 100.
+**Specials.** Raining Gifts costs 200 and pays 625 a win. The King's Party is free from level 40 and pays 100. Cat Dimension is free and pays 450.
 
 **Passes.** 2x Speed 7,500, 2x Money 10,000, 2x Stamps 15,000.
 
@@ -75,19 +77,23 @@ To add a skin: `SKINS.push` with a new id, a `PAINT.<id>` function, and a `POW.<
 | Curly Cat | 4,500 | 2 cats beside you and 2 more hearts |
 | Ribbon Cat | 4,500 | Pulls all cats and treats to you |
 | Ninja Cat | 5,275 | Faster, plus an extra heart |
+| Light Blaster Cat | 8,250 | A toy blaster that shoots soft foam darts |
 | Daisy Chain Cat | 8,700 | Fly for 5 seconds |
 | Captain Cat | 8,800 | Invincible for 3 seconds |
 | Daisy Remastered | 10,000 | Extra life and fast |
 | Angel Cat | 10,500 | Wings! Glide always, fly for 6 seconds |
 | French Cat | 12,500 | Double jump and 3 more hearts |
 | Hamster Cat | 25,000 | Fast, with an extra hamster |
+| Robotic Cat | 45,000 | Knows the next move, and dodges a bump every 5 seconds |
 | Fat Cat | 75,000 | Stomps on anything |
 | Evil Cat | 100,000 | Eats anything. 3 cats can give you their heart |
+| Hyper Cat | 135,000 | 1.5x faster, with a scratch 1.5x stronger |
 | Queen Daisy | 250,000 | 5 cats attack anything |
 | Pianist Cat | 350,000 | Plays music that hits everything |
 | Muscular Cat | 450,000 | 2x strength and 4 more hearts |
 | King Kat | 500,000 | Queen Daisy, 10 guard cats and a scratch sword |
 | President Cat | 650,000 | King Kat and Queen Daisy fight for you |
+| Wild Cat | 775,000 | 1.5x faster, a scratch 2x stronger, and eats 1 treat when low |
 
 ## Playing on two devices
 
@@ -102,16 +108,22 @@ Inside a Claude artifact the game uses Claude's own `room` and `db` features ins
 
 ## Admin
 
-The shop has a 5-question Admin test. One wrong answer locks Admin for that saved game for good (`save.adm` is -1). Passing opens the Admin panel.
+There is a 5-question Admin test. It is hidden from everybody: open Settings and tap the word Settings 5 times. Only admins see Admin in the shop and on the home page. One wrong answer locks Admin for that saved game for good (`save.adm` is -1). Passing opens the Admin panel.
 
 - **The answers must never be in this repository, in any file, comment, test or commit message.** They live only in `source/admin-answers.json` on the owner's side, which is in `.gitignore`. The build stops if a secret code is found in the public game.
 - The answers unlock a private key inside `admin.json` (PBKDF2, then AES-GCM). Every command sent to other devices is signed with it, and each device checks the signature. Reading this code does not make anyone an admin for other players.
 - To change the answers: write `source/admin-answers.json` as a list of five lists of accepted spellings, run `node source/make_admin_key.mjs`, then build. This makes a new key, so admins must pass the test again. `foldAns` ignores capitals, spaces and look-alike letters.
 - Per player: give DC, skin, level or rank, freeze, knock out, ban. Only inside your own two-device game. Gifts only ever raise a level. A freeze melts after 1 minute. Bans are kept on the host's device.
 - Everybody: events (1 minute), say text, rain DC or stamps (5 minutes), multipliers (30 minutes, speed is capped). "All servers" reaches every open web page through the public relay. Spawned bosses are for your own game only.
-- While the page is open and visible it listens to one relay channel. It sends nothing about the player.
+- While the page is open and visible it listens to one relay channel. It sends nothing unless the player taps a poll answer or a ready-made chat message. Those carry a random number and the cat's name, never the player's name.
+- **Live chat, a safety rule that must stay:** on all servers players can only tap ready-made messages (`PHRASES`). Typed chat exists only inside a two-device game, where friends shared a code. Never add typed chat between strangers: children play this game.
+- Take DC or stamps works only on a player in your own game.
 - Say text is at most 80 characters, with links, emails and long numbers removed, because children read it.
 - The designer wrote "Kill". The button says "Knock out" to keep the game gentle.
+
+## Settings and music
+
+Graphics: Low, Normal (the automatic choice) and High. Music: five songs written for this game, played note by note in `extras.js` (`SONGS`, `mStep`). There are no sound files. Auto picks a song for the place you are in. Never add songs made by other people.
 
 ## Saves
 
@@ -131,6 +143,8 @@ Needs `pip install playwright` and Google Chrome at `/usr/bin/google-chrome` (ed
 | `saving.py` | Saves, save codes, player picker |
 | `two_devices.py` | Direct play, blocked Wi-Fi, no internet script, wrong code, three players |
 | `claude_room_create_war.py` | Play through a Claude room, level creator, Cats vs Dogs |
+| `prison_dimension.py` | A robot plays Loot and Buy Cats and Cat Dimension (slow) |
+| `music_settings.py` | Songs, settings, the newest cats |
 | `admin.py` | The quiz, every Admin command, all servers, fake commands, bans |
 | `powers_specials_tycoon.py` | Every power, Raining Gifts, Cat Tycoon |
 | `kings_party.py`, `own_level_pay.py`, `small_screens.py`, `phone_create.py` | What the names say |
@@ -144,6 +158,8 @@ The tests print results to read; they do not all stop on a failure. `ERR` in the
 - Angel Cat has wings: it glides and flies for 6 seconds.
 - The 2 h 30 min daily gift stays at 100,000 DC.
 - Created First Level pays 20 DC.
+- Light Blaster Cat keeps that name, and its toy shoots foam darts.
+- Cat Dimension is free.
 
 ## Copyright
 

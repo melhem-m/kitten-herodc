@@ -161,7 +161,7 @@ rep('  /* particles */\n  state.particles = state','  updateMates(dt);\n\n  /* p
 rep('  if(!state.won) state.time += dt;','  pollPads();\n  if(!state.won){ state.time += dt; tickPlay(dt); }')
 rep('  if(state.lost) return;\n\n  /* final boss','  if(state.boss && state.boss.type === "cat") updateCatBoss(dt);\n  if(state.lost) return;\n\n  /* final boss')
 rep('state.boss.type !== "vacuum" && !state.won','state.boss.type !== "vacuum" && state.boss.type !== "cat" && !state.won')
-rep('  /* background decor (deterministic) */','  makeMates();\n  state.gifts = []; initPower();\n  if(theme.rain) makeGifts();\n  if(theme.disco) makeParty();\n  if(theme.arena) makeCatBoss(theme);\n  if(theme.house) makeHouse(theme);\n  if(theme.custom) applyCustom(theme.custom);\n\n  /* background decor (deterministic) */')
+rep('  /* background decor (deterministic) */','  makeMates();\n  state.gifts = []; initPower();\n  if(theme.rain) makeGifts();\n  if(theme.disco) makeParty();\n  if(theme.arena) makeCatBoss(theme);\n  if(theme.house) makeHouse(theme);\n  if(theme.prison) makePrison();\n  if(theme.dim) makeDim();\n  if(theme.custom) applyCustom(theme.custom);\n\n  /* background decor (deterministic) */')
 rep('  if(boss.type === "vacuum"){ drawVacuum(); return; }','  if(boss.type === "vacuum"){ drawVacuum(); return; }\n  if(boss.type === "cat"){ drawCatBoss(); return; }')
 rep('  drawBushes();\n','  drawMates();\n  drawBushes();\n')
 rep('  drawFriends();\n','  drawFriends();\n  drawPets();\n')
@@ -182,7 +182,7 @@ rep('    if(p.x+p.w < cam-30 || p.x > cam+VIEW_W+30) return;\n    if(theme.id===
 rep('$("levelPill").textContent = (state.run.mode ?','$("levelPill").textContent = (state.run.mode || state.run.own ?')
 rep('toast((state.run.mode ? ""','toast((state.run.mode || state.run.own ? ""')
 rep('<div id="partyPads"></div>','<div id="partyPads"></div><div id="warBar"></div>')
-rep('theme.id !== "vacuum"){\n  ctx.save()','theme.id !== "vacuum" && !theme.house && !theme.disco){\n  ctx.save()')
+rep('theme.id !== "vacuum"){\n  ctx.save()','theme.id !== "vacuum" && !theme.house && !theme.disco && !theme.prison && !theme.dim){\n  ctx.save()')
 rep('    case "present":\n','    case "balloon":\n      ctx.strokeStyle="rgba(255,255,255,.7)"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y+22); ctx.quadraticCurveTo(x+6,y+36,x-2,y+50); ctx.stroke(); ctx.fillStyle=it.col; ctx.beginPath(); ctx.ellipse(x,y,21,25,0,0,6.283); ctx.moveTo(x,y+22); ctx.lineTo(x-6,y+31); ctx.lineTo(x+6,y+31); ctx.fill(); ctx.fillStyle="rgba(255,255,255,.7)"; ctx.beginPath(); ctx.ellipse(x-8,y-9,4,7,0.5,0,6.283); ctx.fill(); break;\n    case "present":\n')
 rep('if(!it.got) drawItem(it, theme);','if(!it.got && !it.hidden) drawItem(it, theme);')
 rep('/* ============================== end setup */','') if '/* ============================== end setup */' in s else None
@@ -192,10 +192,13 @@ rep('<span class="hudbtns"><button class="icon-btn" id="homeBtn"','<span class="
 rep('  /* sun / moon */\n','  admSky();\n  /* sun / moon */\n')
 rep('  var dir = (keys.right','  var dir = iced() ? 0 : (keys.right')
 rep('    player.vy = -theme.jump; player.grounded = false;','    player.vy = -theme.jump*(evOn("slime")?1.35:1); player.grounded = false;')
-s=s.replace('%%SKINS%%',R('skins.js')+R('skins2.js')+R('skins3.js')).replace('%%MENU%%',R('menu.js')+R('cloud.js')).replace('%%MODES%%',R('modes.js')+R('party.js')+R('catboss.js')+R('create.js')+R('powers.js')+R('world2.js')+R('net.js')+R('web.js')+R('admin.js'))
+rep('  var dpr = Math.min(window.devicePixelRatio||1, 2);','  var dpr = gq()==="low" ? 0.6 : gq()==="high" ? Math.max(1.5,Math.min((window.devicePixelRatio||1)*1.25, 3)) : Math.min(window.devicePixelRatio||1, 2);')
+rep('  if(reduced) n = Math.min(n,10);','  if(reduced) n = Math.min(n,10); if(gq()==="low") n = Math.ceil(n/3); else if(gq()==="high" && !reduced) n = Math.round(n*1.6);')
+rep('  var fast = speedMult() *','  if(evOn("rainy") && player.grounded && Math.abs((player.x+48)%340-120)<80) theme=Object.assign({},theme,{friction:0.97});\n  var fast = speedMult() *')
+s=s.replace('%%SKINS%%',R('skins.js')+R('skins2.js')+R('skins3.js')+R('skins4.js')).replace('%%MENU%%',R('menu.js')+R('cloud.js')).replace('%%MODES%%',R('modes.js')+R('party.js')+R('catboss.js')+R('create.js')+R('powers.js')+R('world2.js')+R('net.js')+R('web.js')+R('admin.js')+R('prison.js')+R('extras.js'))
 assert 'DATA' not in re.sub('SAVE_DATA','',s) or '<<DATA' not in s
 real=s.replace('/*ADMIN*/',R('admin.json')); s=s.replace('/*ADMIN*/',open('tests/test-admin.json').read()); pub=real.replace('/*TEST*/','').replace('@@HERO@@',hero)
-open('out/test.html','w',encoding='utf8').write(s.replace('/*TEST*/','window.G={A,adminSend,adminDo,adminGet,signCmd,openAdmin,isAdmin,lvInfo,cleanSay,xpAt,aMult,foldAns,tryAnswers,worldUp,worldOpen,pow,POW,usePower,threats,bossDmg,openTy,tyRate,TY,readSave:t=>readSave(t),skinCanvas,net,netJoin,GET:()=>({war:state.war,hunt:state.hunt}),send,updateWar,hiddenNow,edit,startCustom,dayPlay,cloud,party,setParty,startHunt,pin,lvInfo,renderMe,openSheet,state,player,keys,save,startLevel,startMode,update,draw,store,renderHome,wearSkin,winLevel,GROUND_Y,pressJump,speedMult};').replace('@@HERO@@',hero))
+open('out/test.html','w',encoding='utf8').write(s.replace('/*TEST*/','window.G={A,M,K,SONGS,mBus,mStep,wantSong,PR,lockKey,openLock,bopCat,chatSend,worldTalk,PHRASES,adminSend,adminDo,adminGet,signCmd,openAdmin,isAdmin,lvInfo,cleanSay,xpAt,aMult,foldAns,tryAnswers,worldUp,worldOpen,pow,POW,usePower,threats,bossDmg,openTy,tyRate,TY,readSave:t=>readSave(t),skinCanvas,net,netJoin,GET:()=>({war:state.war,hunt:state.hunt}),send,updateWar,hiddenNow,edit,startCustom,dayPlay,cloud,party,setParty,startHunt,pin,lvInfo,renderMe,openSheet,state,player,keys,save,startLevel,startMode,update,draw,store,renderHome,wearSkin,winLevel,GROUND_Y,pressJump,speedMult};').replace('@@HERO@@',hero))
 
 if os.path.exists('admin-answers.json'):   # the secret answers must never be readable in the game (answer 1 is an everyday phrase, so it is skipped)
     low=re.sub(r'data:image[^"]*','',pub).lower()

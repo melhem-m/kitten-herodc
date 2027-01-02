@@ -2,7 +2,7 @@
 function firework(x,y){ state.fw.push({x:x,y:y,t:0,c:["#ffd94d","#ff6fa0","#6fe3ff","#b6ff8a","#ffffff"][Math.floor(Math.random()*5)],n:14+Math.floor(Math.random()*8)}); }
 function updateWorld(dt){
   var th=state.theme, d=D(), pcx=player.x+player.w/2, feet=player.y+player.h;
-  powerTick(dt); if(state.lost) return; admTick(dt); if(state.lost) return; if(th.rain) updateGifts(dt); if(th.disco) updateParty(dt);
+  powerTick(dt); if(state.lost) return; admTick(dt); if(state.lost) return; if(th.rain) updateGifts(dt); if(th.disco) updateParty(dt); if(th.prison) updatePrison(dt); if(th.dim) updateDim(dt); if(state.lost) return;
   if(th.house) updateHouse(dt); if(th.custom) updateCustom(dt); if(state.lost) return; netTick(dt);
   if(th.party){
     state.fwT-=dt; if(state.fwT<=0){ state.fwT=state.won?0.14:1.3; firework(Math.random()*VIEW_W, 60+Math.random()*170); }
@@ -66,7 +66,7 @@ function drawSky(theme){
   if(theme.id==="vacuum"){ ctx.fillStyle="rgba(201,123,92,.16)"; for(var x=-(state.camX*0.3%90);x<VIEW_W;x+=90) ctx.fillRect(x,0,45,VIEW_H); }
 }
 function drawBackProps(theme,cam){
-  if(theme.disco) drawParty(cam); if(theme.house) drawHouse(cam); if(theme.custom) drawCustomBack();
+  if(theme.prison) drawPrison(); if(theme.dim) drawDim(); if(theme.disco) drawParty(cam); if(theme.house) drawHouse(cam); if(theme.custom) drawCustomBack();
   if(theme.xmas) for(var x=230;x<state.goalX;x+=430){ if(x<cam-120||x>cam+VIEW_W+120) continue;
     ctx.fillStyle="#6b4226"; ctx.fillRect(x-9,GROUND_Y-34,18,34);
     [[92,-30,-118],[74,-88,-170],[52,-140,-218]].forEach(function(l,k){ ctx.fillStyle=k%2?"#2c7a50":"#23663f"; ctx.beginPath(); ctx.moveTo(x-l[0],GROUND_Y+l[1]); ctx.quadraticCurveTo(x,GROUND_Y+l[1]+16,x+l[0],GROUND_Y+l[1]); ctx.lineTo(x,GROUND_Y+l[2]); ctx.fill(); });
@@ -78,7 +78,7 @@ function drawBackProps(theme,cam){
 }
 function drawFriends(){ for(var i=state.friends.length-1;i>=0;i--){ var h=state.trail[Math.min((i+1)*8,state.trail.length-1)]; if(!h) continue;
   var hop=Math.abs(player.vx)>30&&!reduced?Math.abs(Math.sin(state.time*11+i))*9:0; ctx.save(); ctx.translate(h[0],h[1]-hop); ctx.scale(h[2],1); ctx.drawImage(kitten(state.friends[i]),-31,-62,62,63); ctx.restore(); } }
-function drawBushes(){ drawPower(); drawAdm(); if(state.theme.rain) drawGifts(); if(state.theme.house) drawHouseFront(); state.bushes.forEach(function(x){ [["#173f35",0],["#2c6a50",-6]].forEach(function(o){ ctx.fillStyle=o[0]; ctx.beginPath(); [[-52,-20,30],[-24,-42,36],[14,-46,38],[48,-22,32],[0,-16,42]].forEach(function(c){ ctx.moveTo(x+c[0]+c[2],GROUND_Y+c[1]); ctx.arc(x+c[0],GROUND_Y+c[1]-o[1]*-1,c[2]+o[1],0,6.283); }); ctx.fill(); }); }); }
+function drawBushes(){ if(state.theme.prison) drawPrisonFront(); if(state.theme.dim) drawDimFront(); drawPower(); drawAdm(); if(state.theme.rain) drawGifts(); if(state.theme.house) drawHouseFront(); state.bushes.forEach(function(x){ [["#173f35",0],["#2c6a50",-6]].forEach(function(o){ ctx.fillStyle=o[0]; ctx.beginPath(); [[-52,-20,30],[-24,-42,36],[14,-46,38],[48,-22,32],[0,-16,42]].forEach(function(c){ ctx.moveTo(x+c[0]+c[2],GROUND_Y+c[1]); ctx.arc(x+c[0],GROUND_Y+c[1]-o[1]*-1,c[2]+o[1],0,6.283); }); ctx.fill(); }); }); }
 function drawScreenProps(theme){
   if(theme.sneaky){ var w=state.watch, x=VIEW_W/2, y=92, look=w.s==="look", warn=w.s==="warn";
     if(look){ ctx.fillStyle="rgba(255,226,120,.2)"; ctx.beginPath(); ctx.moveTo(x-30,y); ctx.lineTo(-60,VIEW_H); ctx.lineTo(VIEW_W+60,VIEW_H); ctx.lineTo(x+30,y); ctx.fill(); }

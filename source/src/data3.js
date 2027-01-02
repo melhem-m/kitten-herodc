@@ -19,6 +19,13 @@ MODES.push(
  { id:"kparty", special:true, name:"The King's Party", price:0, lv:40, flat:100, c:"#9a3fb0", d:"#642474", desc:"Cats party, have fun! Win 100.", collect:"balloon", collectLabel:"Pops", itemName:"balloons", total:16, w:1400, disco:true, night:true, noRoll:true,
    sky:["#2a1450","#7a2f86"], hill:"#3d1d68", hill2:"#321757", ground:"#2a1450", groundTop:"#ff6fc0", platform:"#5a2f9a", platformTop:"#ffd94d", accent:"#ffd94d", gravity:1650, jump:795, friction:0.8, hazard:null, decor:"none",
    goalText:"Party time! Pop all 16 balloons with everyone. Use the springs to bounce up high." });
+MODES.push(
+ { id:"prison", name:"Loot and Buy Cats", price:7500, flat:10000, c:"#3b3f8f", d:"#25285e", desc:"Beat the guard, crack the code, free the cats! Win 10,000.", collect:"key", collectLabel:"Done", itemName:"steps", total:14, w:4700, prison:true, night:true, noRoll:true,
+   sky:["#101b42","#3a4c86"], hill:"#26386e", hill2:"#1d2a55", ground:"#3a3e52", groundTop:"#6b7088", platform:"#5a6078", platformTop:"#c9d2de", accent:"#ffd94d", gravity:1650, jump:795, friction:0.72, hazard:null, decor:"none",
+   goalText:"Everyone is sleeping. Sneak out of the house! Stop when somebody opens their eyes, and jump over the squeaky toys." },
+ { id:"dim", special:true, name:"Cat Dimension", price:0, flat:450, c:"#7a2fc0", d:"#4c1a80", desc:"Find the real escape hole! Win 450.", collect:"star", collectLabel:"Escape", itemName:"layers", total:3, w:2600, dim:true, night:true, noRoll:true,
+   sky:["#2a0f5c","#8a3aa8"], hill:"#4a1f80", hill2:"#3a1768", ground:"#3a1768", groundTop:"#ff8ae0", platform:"#5a2f9a", platformTop:"#8ff0ff", accent:"#ffe27a", gravity:1150, jump:770, friction:0.8, hazard:null, decor:"none",
+   goalText:"You are in the cat dimension! Only one hole is real, and it moves if you guess wrong! Follow the hot and cold sign. Escape 3 layers to get out." });
 ACH.push(
  { id:"lucky", name:"Gift Lucky", pay:450, how:"Beat Raining Gifts", ok:function(){ return beatAny("gifts"); } },
  { id:"noob", name:"Cat Tycoon Noob", pay:25, how:"Start Cat Tycoon for the first time", ok:function(){ return !!save.flags.tycoon; } },

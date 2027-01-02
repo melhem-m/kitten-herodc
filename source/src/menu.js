@@ -34,7 +34,7 @@ function price(n,extra){ n=cost(n); return save.coins>=n ? '<button type="button
 function bottle(c){ return '<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M17 4h12v13l12 21q5 11-7 11H12Q0 49 5 38l12-21z" fill="#fff" stroke="#3b2740" stroke-width="3"/><path d="M11 33h24l4 7q2 6-5 6H12q-7 0-5-6z" fill="'+c+'"/><circle cx="19" cy="39" r="3" fill="#fff"/><path d="M15 4h16" stroke="#8a5a30" stroke-width="6" stroke-linecap="round"/></svg>'; }
 function ticket(c){ return '<svg viewBox="0 0 46 52" aria-hidden="true"><path d="M3 12h40v9a5 5 0 0 0 0 10v9H3v-9a5 5 0 0 0 0-10z" fill="'+c+'" stroke="#3b2740" stroke-width="3"/><text x="23" y="32" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="17" fill="#3b2740">2x</text></svg>'; }
 function renderShop(){
-  coinsUI(); $("admShop").textContent=isAdmin()?"You passed the test. You are the admin!":save.adm<0?"You got one wrong, so you can never open Admin again.":"Answer 5 questions to prove you are the admin!"; $("admOpen").textContent=isAdmin()?"Open Admin panel":"Take the test"; $("admOpen").hidden=save.adm<0; var box=$("skinList");
+  coinsUI(); $("admRow").hidden=!isAdmin(); $("admShop").textContent=isAdmin()?"You passed the test. You are the admin!":save.adm<0?"You got one wrong, so you can never open Admin again.":"Answer 5 questions to prove you are the admin!"; $("admOpen").textContent=isAdmin()?"Open Admin panel":"Take the test"; $("admOpen").hidden=save.adm<0; var box=$("skinList");
   if(!box.children.length) SKINS.forEach(function(s){ var d=document.createElement("div"); d.className="skin"; d.style.setProperty("--c",s.c); d.innerHTML='<canvas width="270" height="276" role="img" aria-label="'+s.name+' skin"></canvas><b></b><p class="pw"></p><div></div>'; box.appendChild(d); });
   SKINS.forEach(function(s,i){ var d=box.children[i], c=d.querySelector("canvas"), k=skinCanvas(s.id), own=save.skins[s.id], on=save.skin===s.id;
     if(k && !c._ok){ c.getContext("2d").drawImage(k,0,0,270,276); c._ok=1; }
@@ -46,7 +46,7 @@ function renderAch(){
   coinsUI(); checkAch();
   $("achList").innerHTML=ACH.map(function(a){ var c=save.claimed[a.id], d=save.done[a.id]; return '<div class="row"><div><b>'+a.name+'</b><p>'+a.how+'</p></div>'+(c?'<button type="button" class="buy on" disabled>Claimed ✓</button>':d?'<button type="button" class="buy own" data-claim="'+a.id+'">Claim '+DC+money(a.pay)+'</button>':'<button type="button" class="buy poor" disabled>'+DC+money(a.pay)+'</button>')+'</div>'; }).join("");
 }
-function openSheet(id){ sfx("click"); ({shopSheet:renderShop,achSheet:renderAch,upSheet:renderUps,meSheet:renderMe,mulSheet:renderMul,farmSheet:renderFarm,giftSheet:renderGifts,makeSheet:renderCreate,tySheet:renderTy})[id](); $(id).classList.add("on"); $(id).scrollTop=0; $(id).querySelector("[data-close]").focus(); document.body.style.overflow="hidden"; }
+function openSheet(id){ sfx("click"); ({shopSheet:renderShop,achSheet:renderAch,upSheet:renderUps,meSheet:renderMe,mulSheet:renderMul,farmSheet:renderFarm,giftSheet:renderGifts,makeSheet:renderCreate,tySheet:renderTy,setSheet:renderSet})[id](); $(id).classList.add("on"); $(id).scrollTop=0; $(id).querySelector("[data-close]").focus(); document.body.style.overflow="hidden"; }
 function closeSheets(quiet){ document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("on"); }); document.body.style.overflow=""; admClosed(); if(quiet!==true) renderHome(); }
 $("shopBtn").addEventListener("click",function(){ openSheet("shopSheet"); });
 $("achBtn").addEventListener("click",function(){ openSheet("achSheet"); });
@@ -98,7 +98,7 @@ function winLevel(){
   var o={ stamps:stamps, xp:XP[d.id], lvUp:lv1>lv0?lv1:0, pay:pay, fresh:fresh, title:"Level "+state.level+" complete!", text:"Time "+fmtTime(state.time)+" · Score "+state.score, buttons:[] };
   if(id==="boy-boss") o.title="You met the boy!"; if(id==="girl-boss") o.title="Cuddle time! You met the girl!";
   if(run.own){ o.title="You beat "+state.theme.name+"!"; if(!pay) o.text+=". You made this level, so it pays coins only to your friends."; o.buttons.push(["Play again",restartLevel],["My levels",function(){ goHome(); ED=null; openSheet("makeSheet"); }]); }
-  else if(run.mode){ o.title={sneaky2:"You escaped the house!",gifts:"You found the key and got home!",kparty:"Best party ever!",war:"The cats win the war!",sneaky:"Super sneaky!","cat-friends":"All the friends are home!",christmas:"Merry Christmas!","new-year":"Happy New Year "+NY+"!"}[id]||"You beat "+state.theme.name+"!"; o.buttons.push(["Play again",restartLevel]); if(id==="new-year"){ o.delay=reduced?60:2600; toast("HAPPY NEW YEAR "+NY+"!",2600); } }
+  else if(run.mode){ o.title={sneaky2:"You escaped the house!",gifts:"You found the key and got home!",kparty:"Best party ever!",prison:"The cats are free!",dim:"You escaped the cat dimension!",war:"The cats win the war!",sneaky:"Super sneaky!","cat-friends":"All the friends are home!",christmas:"Merry Christmas!","new-year":"Happy New Year "+NY+"!"}[id]||"You beat "+state.theme.name+"!"; o.buttons.push(["Play again",restartLevel]); if(id==="new-year"){ o.delay=reduced?60:2600; toast("HAPPY NEW YEAR "+NY+"!",2600); } }
   else if(run.i<CHAPTERS[run.ch].length-1) o.buttons.push(["Next: "+themeById(CHAPTERS[run.ch][run.i+1]).name,function(){ startLevel(run.ch,run.i+1); }],["Play again",restartLevel]);
   else if(run.ch===0){ o.scene=true; o.title="Chapter 1: The End"; o.text="The black cat is your friend now, and everyone goes home together."+(chapterDone(0)&&!was2?" Chapter 2 is open!":""); meow(880,0.11,0.5); meow(660,0.11,1.05);
     if(chapterDone(0)) o.buttons.push(["Start Chapter 2",function(){ startLevel(1,0); }]); else { var n=nextUp(); o.buttons.push(["Play Level "+levelNo(n[0],n[1]),function(){ startLevel(n[0],n[1]); }]); } }
@@ -114,7 +114,7 @@ function loseLevel(title,text){
 /* one bump: knock back, lose a heart (Easy has no hearts to lose) */
 function hurt(dir,vy,msg,shake){
   if(player.invuln>0||state.won||state.lost) return;
-  if(guardHit()) return;
+  if(robotDodge()) return; if(guardHit()) return;
   player.vx=dir*330; player.vy=vy; player.invuln=1.3; player.ride=null; state.bumps++;
   state.shake=reduced?0:shake||6; sfx("bump");
   if(state.maxHearts){ state.hearts--; updateHUD(); if(state.hearts<=0){ if(secondLife()) return; loseLevel("Oh no! Out of hearts","Daisy needs a little nap. You collected "+state.collected+" of "+state.total+"."); return; } }

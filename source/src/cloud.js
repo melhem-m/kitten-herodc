@@ -19,9 +19,10 @@ function readSave(text){ /* accept only what a real save looks like */
   out.levels=out.levels.slice(0,LV_MAX).map(cleanLevel).filter(Boolean); out.day={ d:String(out.day.d||""), s:+out.day.s||0, c:out.day.c&&typeof out.day.c==="object"?out.day.c:{} };
   for(var fk in out.fam) if(FAMILY.indexOf(fk)<0||typeof out.fam[fk]!=="string") delete out.fam[fk]; else out.fam[fk]=out.fam[fk].slice(0,12);
   out.ty={ f:+out.ty.f||0, at:+out.ty.at||0, o:TY.map(function(_,i){ return Math.floor(+(out.ty.o||[])[i])||0; }) };
+  out.set={ g:["low","normal","high"].indexOf(out.set.g)>=0?out.set.g:"normal", m:["auto","chill","nice","chaos","hyper","fire","off"].indexOf(out.set.m)>=0?out.set.m:"auto", v:clamp(+out.set.v||0,0,100) };
   return out;
 }
-function useSave(o){ for(var k in o) save[k]=o[k]; party.n=1; party.who=[]; buildPads(); keepLocal(); wearSkin(); if(!state.playing) renderHome(); else coinsUI(); }
+function useSave(o){ for(var k in o) save[k]=o[k]; party.n=1; party.who=[]; buildPads(); keepLocal(); setGfx(); wearSkin(); if(!state.playing) renderHome(); else coinsUI(); }
 var FROMFILE=!/^http/.test(location.protocol);
 function saveNote(){
   var t={ wait:"Looking for saved games...", online:"Saved online. It is safe to close the game.", error:"Could not save online just now. Trying again.", device:cloud.local?(FROMFILE?"You opened the game from a file. Some tablets forget the progress of a file, so copy your save code in the profile before you close.":"Saved on this device. Copy a save code now and then to keep it safe."):"This view cannot save. Open the game page, or copy a save code before you close." }[cloud.state];

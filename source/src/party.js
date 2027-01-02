@@ -152,4 +152,4 @@ function drawHunt(){
   ctx.restore();
   if(state.paused){ ctx.fillStyle="rgba(24,34,58,.55)"; ctx.fillRect(0,0,VIEW_W,VIEW_H); ctx.fillStyle="#fff"; ctx.font="800 44px 'Baloo 2',sans-serif"; ctx.textAlign="center"; ctx.fillText("Paused",VIEW_W/2,VIEW_H/2); }
 }
-function skinHat(l){ return ["king","queen","santa","french"].indexOf(l)>=0; }
+function skinHat(l){ return ["king","queen","santa","french","guard","wild","robot"].indexOf(l)>=0; }
